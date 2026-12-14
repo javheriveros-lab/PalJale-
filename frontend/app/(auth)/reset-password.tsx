@@ -11,7 +11,6 @@ import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 
 function notify(title: string, message: string) {
   if (Platform.OS === 'web') {
-    // eslint-disable-next-line no-alert
     window.alert(`${title}\n\n${message}`);
   } else {
     Alert.alert(title, message);
@@ -64,7 +63,7 @@ export default function ResetPasswordScreen() {
 
         {!token && (
           <Text style={styles.errorText}>
-            Este enlace no incluye un token válido. Vuelve a solicitar el restablecimiento desde "¿Olvidaste tu contraseña?".
+            Este enlace no incluye un token válido. Vuelve a solicitar el restablecimiento desde &ldquo;¿Olvidaste tu contraseña?&rdquo;.
           </Text>
         )}
 

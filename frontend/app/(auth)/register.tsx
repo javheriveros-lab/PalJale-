@@ -11,7 +11,6 @@ import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 
 function notify(title: string, message: string) {
   if (Platform.OS === 'web') {
-    // eslint-disable-next-line no-alert
     window.alert(`${title}\n\n${message}`);
   } else {
     Alert.alert(title, message);
@@ -37,15 +36,15 @@ const ROLES = [
 export default function RegisterScreen() {
   const router = useRouter();
   const { user, register } = useAuth();
-
-  if (user?.verification_status === 'verificado') {
-    return <Redirect href="/(tabs)" />;
-  }
   const [payload, setPayload] = useState<RegisterPayload>({
     email: '', password: '', full_name: '', phone: '', role: 'cliente', address: '', profession: '', experience_years: 0,
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  if (user?.verification_status === 'verificado') {
+    return <Redirect href="/(tabs)" />;
+  }
 
   const isProviderLike = payload.role === 'proveedor' || payload.role === 'profesional';
 

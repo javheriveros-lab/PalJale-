@@ -23,9 +23,6 @@ export default function CartScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const params = useLocalSearchParams<{ payment?: string }>();
-
-  if (!user) return <Redirect href="/(auth)/login" />;
-
   const [cart, setCart] = useState<{ items: CartItem[]; total_mxn: number; platform_fee_mxn: number; grand_total_mxn: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [checkingOut, setCheckingOut] = useState(false);
@@ -53,6 +50,8 @@ export default function CartScreen() {
       router.replace('/(tabs)/orders');
     }
   }, [params.payment, router]);
+
+  if (!user) return <Redirect href="/(auth)/login" />;
 
   async function handleRemove(itemId: string) {
     try {
@@ -97,60 +96,13 @@ export default function CartScreen() {
   }
 
   function renderItem({ item }: { item: CartItem }) {
-    const [startDate, setStartDate] = useState(item.start_date || '');
-    const [endDate, setEndDate] = useState(item.end_date || '');
-
     return (
-      <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <Image source={{ uri: item.image_url }} style={styles.image} />
-          <View style={styles.body}>
-            <Text style={styles.title}>{item.product_title}</Text>
-            <Text style={styles.meta}>{item.transaction_type} • ${item.price_mxn.toLocaleString()}/día</Text>
-            <Text style={styles.subtotal}>Subtotal: ${item.subtotal_mxn.toLocaleString()} MXN</Text>
-            {item.deposit_mxn > 0 && <Text style={styles.deposit}>Depósito: ${item.deposit_mxn.toLocaleString()} MXN</Text>}
-          </View>
-          <TouchableOpacity onPress={() => handleRemove(item.id)} style={styles.deleteBtn}>
-            <Trash2 size={20} color="#ef4444" />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.quantityRow}>
-          <Text style={styles.label}>Cantidad:</Text>
-          <View style={styles.qtyControls}>
-            <TouchableOpacity style={styles.qtyBtn} onPress={() => updateQuantity(item, -1)}>
-              <Text style={styles.qtyBtnText}>−</Text>
-            </TouchableOpacity>
-            <Text style={styles.qtyText}>{item.quantity}</Text>
-            <TouchableOpacity style={styles.qtyBtn} onPress={() => updateQuantity(item, 1)}>
-              <Text style={styles.qtyBtnText}>+</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {item.transaction_type === 'renta' && (
-          <View style={styles.datesRow}>
-            <Calendar size={18} color={THEME_ORANGE} />
-            <View style={styles.dateInputs}>
-              <TextInput
-                style={styles.dateInput}
-                placeholder="Inicio YYYY-MM-DD"
-                value={startDate}
-                onChangeText={setStartDate}
-                onBlur={() => updateDates(item, startDate, endDate)}
-              />
-              <Text style={styles.dateArrow}>→</Text>
-              <TextInput
-                style={styles.dateInput}
-                placeholder="Fin YYYY-MM-DD"
-                value={endDate}
-                onChangeText={setEndDate}
-                onBlur={() => updateDates(item, startDate, endDate)}
-              />
-            </View>
-          </View>
-        )}
-      </View>
+      <CartItemRow
+        item={item}
+        onRemove={handleRemove}
+        onUpdateQuantity={updateQuantity}
+        onUpdateDates={updateDates}
+      />
     );
   }
 
@@ -204,6 +156,74 @@ export default function CartScreen() {
         </>
       )}
     </SafeAreaView>
+  );
+}
+
+function CartItemRow({
+  item,
+  onRemove,
+  onUpdateQuantity,
+  onUpdateDates,
+}: {
+  item: CartItem;
+  onRemove: (itemId: string) => void;
+  onUpdateQuantity: (item: CartItem, delta: number) => void;
+  onUpdateDates: (item: CartItem, startDate: string, endDate: string) => void;
+}) {
+  const [startDate, setStartDate] = useState(item.start_date || '');
+  const [endDate, setEndDate] = useState(item.end_date || '');
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.cardHeader}>
+        <Image source={{ uri: item.image_url }} style={styles.image} />
+        <View style={styles.body}>
+          <Text style={styles.title}>{item.product_title}</Text>
+          <Text style={styles.meta}>{item.transaction_type} • ${item.price_mxn.toLocaleString()}/día</Text>
+          <Text style={styles.subtotal}>Subtotal: ${item.subtotal_mxn.toLocaleString()} MXN</Text>
+          {item.deposit_mxn > 0 && <Text style={styles.deposit}>Depósito: ${item.deposit_mxn.toLocaleString()} MXN</Text>}
+        </View>
+        <TouchableOpacity onPress={() => onRemove(item.id)} style={styles.deleteBtn}>
+          <Trash2 size={20} color="#ef4444" />
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.quantityRow}>
+        <Text style={styles.label}>Cantidad:</Text>
+        <View style={styles.qtyControls}>
+          <TouchableOpacity style={styles.qtyBtn} onPress={() => onUpdateQuantity(item, -1)}>
+            <Text style={styles.qtyBtnText}>−</Text>
+          </TouchableOpacity>
+          <Text style={styles.qtyText}>{item.quantity}</Text>
+          <TouchableOpacity style={styles.qtyBtn} onPress={() => onUpdateQuantity(item, 1)}>
+            <Text style={styles.qtyBtnText}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {item.transaction_type === 'renta' && (
+        <View style={styles.datesRow}>
+          <Calendar size={18} color={THEME_ORANGE} />
+          <View style={styles.dateInputs}>
+            <TextInput
+              style={styles.dateInput}
+              placeholder="Inicio YYYY-MM-DD"
+              value={startDate}
+              onChangeText={setStartDate}
+              onBlur={() => onUpdateDates(item, startDate, endDate)}
+            />
+            <Text style={styles.dateArrow}>→</Text>
+            <TextInput
+              style={styles.dateInput}
+              placeholder="Fin YYYY-MM-DD"
+              value={endDate}
+              onChangeText={setEndDate}
+              onBlur={() => onUpdateDates(item, startDate, endDate)}
+            />
+          </View>
+        </View>
+      )}
+    </View>
   );
 }
 

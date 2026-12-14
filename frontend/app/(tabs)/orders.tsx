@@ -12,9 +12,6 @@ const THEME_ORANGE = '#F37820';
 export default function OrdersScreen() {
   const router = useRouter();
   const { user } = useAuth();
-
-  if (!user) return <Redirect href="/(auth)/login" />;
-
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -32,6 +29,8 @@ export default function OrdersScreen() {
 
   useEffect(() => { if (user) loadOrders(); }, [loadOrders, user]);
 
+  if (!user) return <Redirect href="/(auth)/login" />;
+
   const isProviderLike = user?.role === 'proveedor' || user?.role === 'profesional';
 
   async function handlePay(orderId: string) {
@@ -48,7 +47,6 @@ export default function OrdersScreen() {
 
   function renderItem({ item }: { item: Order }) {
     const canPay = item.payment_status === 'unpaid' || item.payment_status === 'pending';
-    const isDelivered = item.status === 'entregada' || item.status === 'devuelta';
 
     return (
       <View style={styles.card}>
@@ -87,19 +85,6 @@ export default function OrdersScreen() {
           </TouchableOpacity>
         </View>
       </View>
-    );
-  }
-
-  if (!user) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.center}>
-          <Text style={styles.centerText}>Inicia sesión para ver tus órdenes</Text>
-          <TouchableOpacity style={styles.btn} onPress={() => router.push('/(auth)/login')}>
-            <Text style={styles.btnText}>Ir a login</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
     );
   }
 

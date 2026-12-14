@@ -11,7 +11,6 @@ import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 
 function notify(title: string, message: string) {
   if (Platform.OS === 'web') {
-    // eslint-disable-next-line no-alert
     window.alert(`${title}\n\n${message}`);
   } else {
     Alert.alert(title, message);

@@ -11,7 +11,6 @@ import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 
 function notify(title: string, message: string, onOk?: () => void) {
   if (Platform.OS === 'web') {
-    // eslint-disable-next-line no-alert
     window.alert(`${title}\n\n${message}`);
     onOk?.();
   } else {
@@ -22,14 +21,14 @@ function notify(title: string, message: string, onOk?: () => void) {
 export default function VerifyScreen() {
   const router = useRouter();
   const { user, refreshUser } = useAuth();
-
-  if (!user) return <Redirect href="/(auth)/login" />;
-  if (user.verification_status === 'verificado') return <Redirect href="/(tabs)" />;
   const [ineFront, setIneFront] = useState('');
   const [selfie, setSelfie] = useState('');
   const [addressProof, setAddressProof] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  if (!user) return <Redirect href="/(auth)/login" />;
+  if (user.verification_status === 'verificado') return <Redirect href="/(tabs)" />;
 
   async function handleSubmit() {
     setError('');

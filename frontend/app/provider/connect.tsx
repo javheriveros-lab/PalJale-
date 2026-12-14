@@ -103,7 +103,6 @@ export default function ConnectOnboardingScreen() {
   };
 
   const isActive = status?.status === 'active' && status.charges_enabled && status.payouts_enabled;
-  const isPending = !status?.stripe_account_id || status.status === 'pending';
   const isRestricted = status?.status === 'restricted';
 
   return (

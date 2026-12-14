@@ -12,7 +12,7 @@ const THEME_ORANGE = '#F37820';
 export default function SubscriptionScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
-  const { user, refreshUser } = useAuth();
+  const { refreshUser } = useAuth();
   const [status, setStatus] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);

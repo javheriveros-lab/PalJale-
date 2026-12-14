@@ -8,7 +8,6 @@ const THEME_ORANGE = '#F37820';
 
 function notify(title: string, message: string) {
   if (Platform.OS === 'web') {
-    // eslint-disable-next-line no-alert
     window.alert(`${title}\n\n${message}`);
   } else {
     Alert.alert(title, message);

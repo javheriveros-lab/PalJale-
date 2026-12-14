@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import * as Location from 'expo-location';
 import { getTrackingLocation, updateTrackingLocation, startTracking } from '../../src/api/tracking';
 import { apiClient } from '../../src/api/client';
@@ -12,7 +12,6 @@ const THEME_ORANGE = '#F37820';
 
 export default function DropoffTrackingScreen() {
   const { id } = useLocalSearchParams();
-  const router = useRouter();
   const [order, setOrder] = useState<any>(null);
   const [tracking, setTracking] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -45,6 +44,10 @@ export default function DropoffTrackingScreen() {
     intervalRef.current = setInterval(loadTracking, 10000);
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, [loadTracking]);
+
+  useEffect(() => {
+    if (tracking?.status) setTrackingActive(true);
+  }, [tracking?.status]);
 
   async function handleStartTracking() {
     try {
@@ -90,7 +93,14 @@ export default function DropoffTrackingScreen() {
         <Text style={styles.lastUpdate}>Última actualización: {tracking?.updated_at ? new Date(tracking.updated_at).toLocaleTimeString() : '—'}</Text>
         {isProvider ? (
           <View style={styles.btnRow}>
-            <TouchableOpacity style={[styles.btn, styles.btnPrimary]} onPress={handleStartTracking}><Play size={18} color="#fff" /><Text style={styles.btnText}>Iniciar ruta</Text></TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.btn, styles.btnPrimary, trackingActive && styles.btnDisabled]}
+              onPress={handleStartTracking}
+              disabled={trackingActive}
+            >
+              <Play size={18} color="#fff" />
+              <Text style={styles.btnText}>{trackingActive ? 'Ruta iniciada' : 'Iniciar ruta'}</Text>
+            </TouchableOpacity>
             <TouchableOpacity style={[styles.btn, styles.btnSecondary]} onPress={handleShareLocation}><MapPin size={18} color="#fff" /><Text style={styles.btnText}>Enviar ubicación</Text></TouchableOpacity>
           </View>
         ) : (
@@ -114,6 +124,7 @@ const styles = StyleSheet.create({
   btnRow: { flexDirection: 'row', gap: 12 },
   btn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: 12 },
   btnPrimary: { backgroundColor: THEME_ORANGE },
+  btnDisabled: { opacity: 0.6 },
   btnSecondary: { backgroundColor: '#333' },
   btnText: { color: '#fff', fontWeight: '700', marginLeft: 8 },
   hint: { fontSize: 13, color: '#666', textAlign: 'center', marginTop: 8 },

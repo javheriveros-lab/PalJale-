@@ -34,10 +34,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    initAuth();
-  }, []);
-
   async function initAuth() {
     try {
       const stored = await getItem('jwt_token');
@@ -52,6 +48,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    initAuth();
+  }, []);
 
   async function login(email: string, password: string) {
     const res = await apiClient('/api/auth/login', {

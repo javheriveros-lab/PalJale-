@@ -18,20 +18,21 @@ export default function MapScreen() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const categories = ['maquinaria', 'herramientas', 'materiales', 'personal'];
 
-  useEffect(() => { getCurrentLocation(); }, []);
+  const loadProducts = useCallback(async (lat: number, lng: number) => {
+    try { setLoading(true); const res = await getNearbyProducts({ lat, lng, max_km: radius, category: selectedCategory || undefined, limit: 50 }); setProducts(res.items || []); }
+    catch (err: any) { Alert.alert('Error', err.message); } finally { setLoading(false); }
+  }, [radius, selectedCategory]);
 
-  const getCurrentLocation = async () => {
+  const getCurrentLocation = useCallback(async () => {
     const { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== 'granted') { Alert.alert('Permiso requerido', 'Activa la ubicación'); return; }
     const loc = await Location.getCurrentPositionAsync({});
     const coords = { latitude: loc.coords.latitude, longitude: loc.coords.longitude, latitudeDelta: 0.0922, longitudeDelta: 0.0421 };
     setRegion(coords); loadProducts(coords.latitude, coords.longitude);
-  };
+  }, [loadProducts]);
 
-  const loadProducts = useCallback(async (lat: number, lng: number) => {
-    try { setLoading(true); const res = await getNearbyProducts({ lat, lng, max_km: radius, category: selectedCategory || undefined, limit: 50 }); setProducts(res.items || []); }
-    catch (err: any) { Alert.alert('Error', err.message); } finally { setLoading(false); }
-  }, [radius, selectedCategory]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- solo debe correr una vez al montar, no en cada cambio de filtro
+  useEffect(() => { getCurrentLocation(); }, []);
 
   useEffect(() => { loadProducts(region.latitude, region.longitude); }, [loadProducts]);
 

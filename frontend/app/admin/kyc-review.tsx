@@ -12,7 +12,6 @@ const IS_WEB = Platform.OS === 'web';
 
 function notify(title: string, message: string) {
   if (IS_WEB) {
-    // eslint-disable-next-line no-alert
     window.alert(`${title}\n\n${message}`);
   } else {
     Alert.alert(title, message);

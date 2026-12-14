@@ -15,7 +15,6 @@ const IS_WEB = Platform.OS === 'web';
 
 function notify(title: string, message: string) {
   if (Platform.OS === 'web') {
-    // eslint-disable-next-line no-alert
     window.alert(`${title}\n\n${message}`);
   } else {
     Alert.alert(title, message);
@@ -35,8 +34,6 @@ export default function ProductDetailScreen() {
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [distance, setDistance] = useState(0);
   const [creating, setCreating] = useState(false);
-
-  useEffect(() => { loadData(); }, [id]);
 
   async function loadData() {
     try {
@@ -58,6 +55,9 @@ export default function ProductDetailScreen() {
       setUser(null);
     }
   }
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- loadData se redefine cada render; solo debe correr cuando cambia `id`
+  useEffect(() => { loadData(); }, [id]);
 
   async function handleLocationSelect(lat: number, lng: number, address: string) {
     setDeliveryLat(lat); setDeliveryLng(lng); setDeliveryAddress(address);
