@@ -3,7 +3,14 @@ from fastapi import Depends, HTTPException, status, Header
 from jose import jwt, JWTError
 from pydantic import BaseModel
 
-JWT_SECRET = os.getenv("JWT_SECRET", "dev-secret")
+JWT_SECRET = os.getenv("JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError(
+        "JWT_SECRET no está configurada. Un valor por defecto público permitiría forjar tokens "
+        "de cualquier usuario (incluido admin). Genera uno con: "
+        'python -c "import secrets; print(secrets.token_urlsafe(48))" '
+        "y agrégalo en las variables de entorno del servicio."
+    )
 ALGORITHM = "HS256"
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@paljale.mx")
 
