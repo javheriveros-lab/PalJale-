@@ -86,6 +86,12 @@ export default function LoginScreen() {
 
         <Button title="Iniciar sesión" onPress={handleLogin} loading={loading} style={styles.submitBtn} />
 
+        <Link href="/(auth)/forgot-password" asChild>
+          <TouchableOpacity style={styles.forgotBtn}>
+            <Text style={styles.linkText}>¿Olvidaste tu contraseña?</Text>
+          </TouchableOpacity>
+        </Link>
+
         <Link href="/(auth)/register" asChild>
           <TouchableOpacity style={styles.linkBtn}>
             <Text style={styles.linkText}>¿No tienes cuenta? <Text style={styles.linkBold}>Regístrate</Text></Text>
@@ -107,6 +113,7 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 14, color: colors.textMuted, textAlign: 'center', marginBottom: spacing.xxl, marginTop: spacing.xs },
   errorText: { fontSize: 14, color: colors.danger, backgroundColor: colors.dangerBg, borderRadius: radii.md, padding: spacing.md, marginBottom: spacing.lg },
   submitBtn: { marginTop: spacing.sm },
+  forgotBtn: { marginTop: spacing.lg, alignSelf: 'center' },
   linkBtn: { marginTop: spacing.xl, alignSelf: 'center' },
   linkText: { color: colors.textMuted, fontSize: 14 },
   linkBold: { color: colors.primary, fontWeight: '700' },

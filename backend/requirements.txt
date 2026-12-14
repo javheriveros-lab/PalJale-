@@ -9,6 +9,7 @@ stripe==15.4.0
 cryptography
 python-dotenv
 imagekitio==4.2.0
+resend
 fpdf2
 httpx
 

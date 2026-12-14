@@ -19,6 +19,7 @@ os.environ.setdefault("FRONTEND_URL", "https://paljale.mx")
 os.environ.setdefault("IMAGEKIT_PRIVATE_KEY", "private_test")
 os.environ.setdefault("IMAGEKIT_PUBLIC_KEY", "public_test")
 os.environ.setdefault("IMAGEKIT_URL_ENDPOINT", "https://ik.imagekit.io/test")
+os.environ.setdefault("RESEND_API_KEY", "re_test_dummy")
 
 import pytest
 import pytest_asyncio

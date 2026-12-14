@@ -1,4 +1,5 @@
 import os
+import secrets
 from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, validator
@@ -8,11 +9,14 @@ from bson import ObjectId
 
 from database import get_db
 from auth_utils import get_current_user, UserContext, require_admin, JWT_SECRET, ALGORITHM, ADMIN_EMAIL
+from email_service import send_password_reset_email
 
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 ACCESS_TOKEN_EXPIRE_DAYS = int(os.getenv("ACCESS_TOKEN_EXPIRE_DAYS", "30"))
+PASSWORD_RESET_TOKEN_EXPIRE_MINUTES = 60
+FRONTEND_URL = os.getenv("FRONTEND_URL", "https://caring-miracle-production-4a1b.up.railway.app")
 
 
 class RegisterRequest(BaseModel):
@@ -43,6 +47,19 @@ class LoginRequest(BaseModel):
     @validator("email")
     def email_lower(cls, v):
         return v.strip().lower()
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+    @validator("email")
+    def email_lower(cls, v):
+        return v.strip().lower()
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
 
 
 def _truncate_to_bcrypt_limit(password: str) -> str:
@@ -189,6 +206,51 @@ async def reject_user(user_id: str):
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     return {"success": True}
+
+
+@router.post("/forgot-password")
+async def forgot_password(payload: ForgotPasswordRequest):
+    """Siempre responde con éxito, exista o no el correo, para no filtrar
+    qué correos están registrados."""
+    db = await get_db()
+    user = await db.users.find_one({"email": payload.email})
+    if user:
+        token = secrets.token_urlsafe(32)
+        expires_at = (datetime.utcnow() + timedelta(minutes=PASSWORD_RESET_TOKEN_EXPIRE_MINUTES)).isoformat()
+        await db.password_reset_tokens.insert_one({
+            "token": token,
+            "user_id": user["id"],
+            "expires_at": expires_at,
+            "used": False,
+            "created_at": datetime.utcnow().isoformat(),
+        })
+        reset_link = f"{FRONTEND_URL}/(auth)/reset-password?token={token}"
+        try:
+            send_password_reset_email(user["email"], reset_link)
+        except Exception:
+            # No se filtra el error al cliente: evita confirmar/negar si el correo existe
+            # y evita bloquear el flujo si el proveedor de correo falla momentáneamente.
+            pass
+    return {"success": True, "message": "Si el correo existe, se envió un enlace para restablecer la contraseña."}
+
+
+@router.post("/reset-password")
+async def reset_password(payload: ResetPasswordRequest):
+    db = await get_db()
+    record = await db.password_reset_tokens.find_one({"token": payload.token})
+    if not record or record.get("used"):
+        raise HTTPException(status_code=400, detail="El enlace es inválido o ya fue usado")
+    if datetime.fromisoformat(record["expires_at"]) < datetime.utcnow():
+        raise HTTPException(status_code=400, detail="El enlace expiró, solicita uno nuevo")
+    if len(payload.new_password) < 6:
+        raise HTTPException(status_code=400, detail="La contraseña debe tener mínimo 6 caracteres")
+
+    await db.users.update_one(
+        {"id": record["user_id"]},
+        {"$set": {"password_hash": _hash_password(payload.new_password), "updated_at": datetime.utcnow().isoformat()}},
+    )
+    await db.password_reset_tokens.update_one({"token": payload.token}, {"$set": {"used": True}})
+    return {"success": True, "message": "Contraseña actualizada correctamente"}
 
 
 @router.get("/kyc/pending", dependencies=[Depends(require_admin)])

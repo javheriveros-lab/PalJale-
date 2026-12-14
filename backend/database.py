@@ -44,6 +44,7 @@ INDEXES = [
     ("products", [("category", 1), ("transaction_type", 1)], {}),
     ("products", [("lat", 1), ("lng", 1)], {}),
     ("chat_messages", [("order_id", 1), ("receiver_id", 1), ("read_at", 1)], {}),
+    ("password_reset_tokens", "token", {"unique": True}),
 ]
 
 async def init_indexes():
