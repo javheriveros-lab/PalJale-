@@ -22,6 +22,8 @@ imagekit = ImageKit(
 )
 router = APIRouter(prefix="/api/storage", tags=["Storage"])
 
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
+
 
 def upload_base64_image(b64_data: str, folder: str, ext: str = "jpg") -> str:
     """Sube una imagen (string base64, con o sin el prefijo data:...;base64,)
@@ -52,6 +54,8 @@ async def upload_image(payload: dict, user: UserContext = Depends(get_current_us
     file_base64 = payload.get("file_base64", "")
     if not file_base64:
         raise HTTPException(status_code=400, detail="file_base64 es requerido")
+    if len(file_base64) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="La imagen es demasiado grande (máximo 10 MB)")
     filename = payload.get("filename", "file.jpg")
     folder = payload.get("folder", "uploads")
     ext = filename.split(".")[-1] if "." in filename else "jpg"

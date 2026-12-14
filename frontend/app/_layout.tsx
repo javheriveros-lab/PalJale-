@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts, Oswald_600SemiBold, Oswald_700Bold } from '@expo-google-fonts/oswald';
 import StripeRootProvider from '../src/components/StripeRootProvider';
+import ErrorBoundary from '../src/components/ErrorBoundary';
 import { AuthProvider } from '../src/contexts/AuthContext';
 import { usePushNotifications } from '../src/hooks/usePushNotifications';
 
@@ -31,12 +32,14 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StripeRootProvider>
-        <AuthProvider>
-          <PushNotificationRegister />
-          <Slot />
-        </AuthProvider>
-      </StripeRootProvider>
+      <ErrorBoundary>
+        <StripeRootProvider>
+          <AuthProvider>
+            <PushNotificationRegister />
+            <Slot />
+          </AuthProvider>
+        </StripeRootProvider>
+      </ErrorBoundary>
       <StatusBar style="dark" />
     </SafeAreaProvider>
   );
