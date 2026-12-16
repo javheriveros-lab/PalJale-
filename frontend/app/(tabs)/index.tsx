@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { apiClient } from '../../src/api/client';
 import { Product, Category, TransactionType } from '../../src/types/models';
-import { Search, Package, Star } from 'lucide-react-native';
+import { Search, Package, Star, Truck, Wrench, HardHat, LayoutGrid } from 'lucide-react-native';
 import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 import Hero from '../../src/components/Hero';
 
@@ -12,6 +12,17 @@ const CATEGORIES: Category[] = ['maquinaria', 'herramientas', 'materiales', 'per
 const TRANSACTIONS: TransactionType[] = ['venta', 'renta'];
 const IS_WEB = Platform.OS === 'web';
 const CARD_MIN_WIDTH = 230;
+
+// Los "5 pilares" del catálogo: las 4 categorías reales con las que de
+// hecho se puede filtrar, más un quinto cuadro que quita el filtro en vez
+// de inventar una categoría que no existe en el modelo de datos.
+const PILLARS: { key: Category | null; label: string; icon: typeof Truck }[] = [
+  { key: 'maquinaria', label: 'Maquinaria Pesada', icon: Truck },
+  { key: 'herramientas', label: 'Herramientas', icon: Wrench },
+  { key: 'materiales', label: 'Materiales', icon: Package },
+  { key: 'personal', label: 'Personal', icon: HardHat },
+  { key: null, label: 'Todo el catálogo', icon: LayoutGrid },
+];
 
 function notify(title: string, message: string) {
   if (Platform.OS === 'web') {
@@ -85,7 +96,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <Hero onExplore={() => searchInputRef.current?.focus()} onSecondary={() => router.push('/map')} />
-      <View style={styles.searchBox}>
+      <View style={[styles.searchBox, IS_WEB && stickySearchWeb]}>
         <Search size={18} color={colors.textMuted} />
         <TextInput
           ref={searchInputRef}
@@ -95,6 +106,23 @@ export default function HomeScreen() {
           value={q}
           onChangeText={setQ}
         />
+      </View>
+      <View style={styles.pillarsRow}>
+        {PILLARS.map(({ key, label, icon: Icon }) => {
+          const active = category === key;
+          return (
+            <Pressable
+              key={label}
+              style={({ hovered }: any) => [styles.pillarCard, active && styles.pillarCardActive, IS_WEB && hovered && !active && styles.pillarCardHovered]}
+              onPress={() => setCategory(key)}
+            >
+              <View style={[styles.pillarIconWrap, active && styles.pillarIconWrapActive]}>
+                <Icon size={20} color={active ? dark.bg : dark.gold} />
+              </View>
+              <Text style={[styles.pillarLabel, active && styles.pillarLabelActive]}>{label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
       <View style={styles.filterRow}>
         <View style={styles.filterChips}>
@@ -133,6 +161,11 @@ export default function HomeScreen() {
 
 const dark = colors.dark;
 
+// "position: sticky" es CSS puro que el tipado de ViewStyle no conoce —
+// mantiene la barra de búsqueda visible al hacer scroll, pegada justo
+// debajo del navbar (que ya no forma parte del área que hace scroll).
+const stickySearchWeb = { position: 'sticky', top: 0 } as any;
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: dark.bg },
   // Tarjeta blanca "flotante" superpuesta al borde inferior del hero —
@@ -146,9 +179,45 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     paddingHorizontal: spacing.lg,
     ...shadows.lg,
-    zIndex: 1,
+    zIndex: 20,
   },
   searchInput: { flex: 1, paddingVertical: 14, marginLeft: spacing.md, fontSize: 15, color: colors.textPrimary },
+  // Los 5 "pilares" — organización tipo Mercado Libre: un cuadro grande y
+  // clicleable por categoría real, más "Todo el catálogo" para quitar el
+  // filtro, en vez de los chips chicos de antes como única forma de filtrar.
+  pillarsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xxl,
+  },
+  pillarCard: {
+    flexGrow: 1,
+    flexBasis: IS_WEB ? 160 : '30%',
+    minWidth: IS_WEB ? 160 : 100,
+    alignItems: 'center',
+    backgroundColor: dark.surface,
+    borderWidth: 1,
+    borderColor: dark.border,
+    borderRadius: radii.lg,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.sm,
+  },
+  pillarCardHovered: { borderColor: dark.gold },
+  pillarCardActive: { backgroundColor: dark.goldSoft, borderColor: dark.gold },
+  pillarIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: radii.full,
+    backgroundColor: dark.surfaceAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.sm,
+  },
+  pillarIconWrapActive: { backgroundColor: dark.gold },
+  pillarLabel: { fontSize: 12.5, fontWeight: '600', color: dark.textSecondary, textAlign: 'center' },
+  pillarLabelActive: { color: dark.textPrimary },
   filterRow: {
     flexDirection: IS_WEB ? 'row' : 'column',
     alignItems: IS_WEB ? 'center' : 'flex-start',
