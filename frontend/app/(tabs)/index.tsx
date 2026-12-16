@@ -7,6 +7,7 @@ import { Product, Category, TransactionType } from '../../src/types/models';
 import { Search, Package, Star, Truck, Wrench, HardHat, LayoutGrid } from 'lucide-react-native';
 import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 import Hero from '../../src/components/Hero';
+import CategoryTaxonomy from '../../src/components/CategoryTaxonomy';
 
 const CATEGORIES: Category[] = ['maquinaria', 'herramientas', 'materiales', 'personal'];
 const TRANSACTIONS: TransactionType[] = ['venta', 'renta'];
@@ -124,6 +125,7 @@ export default function HomeScreen() {
           );
         })}
       </View>
+      <CategoryTaxonomy onSelectCategory={setCategory} />
       <View style={styles.filterRow}>
         <View style={styles.filterChips}>
           <Pressable style={({ hovered }: any) => [styles.filterChip, !category && styles.filterActive, IS_WEB && hovered && !!category && styles.filterChipHovered]} onPress={() => setCategory(null)}>
