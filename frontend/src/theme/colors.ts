@@ -37,4 +37,20 @@ export const colors = {
 
   white: '#ffffff',
   overlay: 'rgba(28, 25, 23, 0.5)',
+
+  // Tema oscuro "industrial B2B" — por ahora solo para el catálogo/hero y
+  // el navbar web (pedido explícito por referencia visual), no reemplaza
+  // la paleta clara de arriba que usan el resto de las pantallas.
+  dark: {
+    bg: '#15110d',
+    surface: '#211a14',
+    surfaceAlt: '#2a2118',
+    border: 'rgba(245,241,234,0.1)',
+    textPrimary: '#f5f1ea',
+    textSecondary: 'rgba(245,241,234,0.72)',
+    textMuted: 'rgba(245,241,234,0.48)',
+    gold: '#d9a72c',
+    goldDark: '#b8871f',
+    goldSoft: 'rgba(217,167,44,0.14)',
+  },
 } as const;

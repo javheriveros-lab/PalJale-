@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { apiClient } from '../../src/api/client';
 import { Product, Category, TransactionType } from '../../src/types/models';
-import { Search, SlidersHorizontal, Package, Star } from 'lucide-react-native';
+import { Search, Package, Star } from 'lucide-react-native';
 import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 import Hero from '../../src/components/Hero';
 
@@ -58,24 +58,25 @@ export default function HomeScreen() {
         onPress={() => router.push(`/product/${item.id}`)}
         style={({ hovered }: any) => [styles.card, IS_WEB && styles.cardWeb, IS_WEB && hovered && styles.cardHovered]}
       >
-        {item.image_url ? (
-          <Image source={{ uri: item.image_url }} style={[styles.image, IS_WEB && styles.imageWeb]} />
-        ) : (
-          <View style={[styles.image, IS_WEB && styles.imageWeb, styles.imagePlaceholder]}><Package size={22} color={colors.textPlaceholder} /></View>
-        )}
-        <View style={styles.cardBody}>
-          <View style={styles.cardBadgeRow}>
-            <View style={styles.typePill}><Text style={styles.typePillText}>{item.transaction_type}</Text></View>
-            <Text style={styles.cardCategory}>{item.category}</Text>
+        <View style={styles.imageWrap}>
+          {item.image_url ? (
+            <Image source={{ uri: item.image_url }} style={[styles.image, IS_WEB && styles.imageWeb]} />
+          ) : (
+            <View style={[styles.image, IS_WEB && styles.imageWeb, styles.imagePlaceholder]}><Package size={22} color={colors.dark.textMuted} /></View>
+          )}
+          <View style={styles.typePill}>
+            <Text style={styles.typePillText}>{item.transaction_type} · {item.category}</Text>
           </View>
-          <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
-          <Text style={styles.cardPrice}>${item.price_mxn.toLocaleString()} MXN</Text>
           {item.rating > 0 && (
-            <View style={styles.ratingRow}>
-              <Star size={13} color={colors.warning} fill={colors.warning} />
+            <View style={styles.ratingPill}>
+              <Star size={11} color={colors.dark.gold} fill={colors.dark.gold} />
               <Text style={styles.ratingText}>{item.rating.toFixed(1)}</Text>
             </View>
           )}
+        </View>
+        <View style={styles.cardBody}>
+          <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
+          <Text style={styles.cardPrice}>${item.price_mxn.toLocaleString()} MXN</Text>
         </View>
       </Pressable>
     );
@@ -83,7 +84,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Hero onExplore={() => searchInputRef.current?.focus()} />
+      <Hero onExplore={() => searchInputRef.current?.focus()} onSecondary={() => router.push('/map')} />
       <View style={styles.searchBox}>
         <Search size={18} color={colors.textMuted} />
         <TextInput
@@ -96,24 +97,25 @@ export default function HomeScreen() {
         />
       </View>
       <View style={styles.filterRow}>
-        <SlidersHorizontal size={16} color={colors.textMuted} />
-        <Pressable style={({ hovered }: any) => [styles.filterChip, !category && styles.filterActive, IS_WEB && hovered && !!category && styles.filterChipHovered]} onPress={() => setCategory(null)}>
-          <Text style={[styles.filterText, !category && styles.filterTextActive]}>Todas</Text>
-        </Pressable>
-        {CATEGORIES.map((c) => (
-          <Pressable key={c} style={({ hovered }: any) => [styles.filterChip, category === c && styles.filterActive, IS_WEB && hovered && category !== c && styles.filterChipHovered]} onPress={() => setCategory(c)}>
-            <Text style={[styles.filterText, category === c && styles.filterTextActive]}>{c}</Text>
+        <View style={styles.filterChips}>
+          <Pressable style={({ hovered }: any) => [styles.filterChip, !category && styles.filterActive, IS_WEB && hovered && !!category && styles.filterChipHovered]} onPress={() => setCategory(null)}>
+            <Text style={[styles.filterText, !category && styles.filterTextActive]}>Todos</Text>
           </Pressable>
-        ))}
+          {CATEGORIES.map((c) => (
+            <Pressable key={c} style={({ hovered }: any) => [styles.filterChip, category === c && styles.filterActive, IS_WEB && hovered && category !== c && styles.filterChipHovered]} onPress={() => setCategory(c)}>
+              <Text style={[styles.filterText, category === c && styles.filterTextActive]}>{c}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <View style={styles.typeChips}>
+          {TRANSACTIONS.map((t) => (
+            <Pressable key={t} style={({ hovered }: any) => [styles.typeChip, transactionType === t && styles.typeActive, IS_WEB && hovered && transactionType !== t && styles.filterChipHovered]} onPress={() => setTransactionType(transactionType === t ? null : t)}>
+              <Text style={[styles.typeText, transactionType === t && styles.typeTextActive]}>{t}</Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
-      <View style={styles.typeRow}>
-        {TRANSACTIONS.map((t) => (
-          <Pressable key={t} style={({ hovered }: any) => [styles.typeChip, transactionType === t && styles.typeActive, IS_WEB && hovered && transactionType !== t && styles.filterChipHovered]} onPress={() => setTransactionType(transactionType === t ? null : t)}>
-            <Text style={[styles.typeText, transactionType === t && styles.typeTextActive]}>{t}</Text>
-          </Pressable>
-        ))}
-      </View>
-      {loading ? <ActivityIndicator style={styles.loader} color={colors.primary} /> : (
+      {loading ? <ActivityIndicator style={styles.loader} color={colors.dark.gold} /> : (
         <FlatList
           data={products}
           keyExtractor={(item) => item.id}
@@ -129,53 +131,65 @@ export default function HomeScreen() {
   );
 }
 
+const dark = colors.dark;
+
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
+  container: { flex: 1, backgroundColor: dark.bg },
+  // Tarjeta blanca "flotante" superpuesta al borde inferior del hero —
+  // el único elemento claro en una página oscura, como en la referencia.
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.card,
+    backgroundColor: colors.white,
     marginHorizontal: spacing.lg,
-    marginTop: spacing.xl,
+    marginTop: -22,
     borderRadius: radii.lg,
     paddingHorizontal: spacing.lg,
-    ...shadows.sm,
+    ...shadows.lg,
+    zIndex: 1,
   },
   searchInput: { flex: 1, paddingVertical: 14, marginLeft: spacing.md, fontSize: 15, color: colors.textPrimary },
-  filterRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, marginTop: spacing.xs },
-  filterChip: { backgroundColor: colors.cardMuted, borderRadius: radii.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, marginLeft: spacing.sm },
-  filterChipHovered: { backgroundColor: colors.border },
-  filterActive: { backgroundColor: colors.primary },
-  filterText: { fontSize: 12, fontWeight: '600', color: colors.textSecondary, textTransform: 'capitalize' },
-  filterTextActive: { color: colors.white },
-  typeRow: { flexDirection: 'row', paddingHorizontal: spacing.lg, marginTop: spacing.sm },
-  typeChip: { backgroundColor: colors.card, borderRadius: radii.full, paddingHorizontal: spacing.lg, paddingVertical: spacing.xs, borderWidth: 1, borderColor: colors.border, marginRight: spacing.sm },
-  typeActive: { backgroundColor: colors.textPrimary, borderColor: colors.textPrimary },
-  typeText: { fontSize: 12, fontWeight: '600', color: colors.textSecondary, textTransform: 'capitalize' },
-  typeTextActive: { color: colors.white },
+  filterRow: {
+    flexDirection: IS_WEB ? 'row' : 'column',
+    alignItems: IS_WEB ? 'center' : 'flex-start',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.md,
+    gap: spacing.sm,
+  },
+  filterChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  filterChip: { backgroundColor: 'transparent', borderWidth: 1, borderColor: dark.border, borderRadius: radii.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  filterChipHovered: { backgroundColor: 'rgba(255,255,255,0.06)' },
+  filterActive: { backgroundColor: dark.surfaceAlt, borderColor: dark.surfaceAlt },
+  filterText: { fontSize: 12, fontWeight: '600', color: dark.textSecondary, textTransform: 'capitalize' },
+  filterTextActive: { color: dark.textPrimary },
+  typeChips: { flexDirection: 'row', gap: spacing.sm },
+  typeChip: { backgroundColor: 'transparent', borderRadius: radii.full, paddingHorizontal: spacing.lg, paddingVertical: spacing.xs, borderWidth: 1, borderColor: dark.border },
+  typeActive: { backgroundColor: dark.goldSoft, borderColor: dark.gold },
+  typeText: { fontSize: 12, fontWeight: '600', color: dark.textSecondary, textTransform: 'capitalize' },
+  typeTextActive: { color: dark.gold },
   loader: { marginTop: 40 },
   list: { padding: spacing.lg, paddingBottom: 40 },
   row: { gap: spacing.md },
-  card: { flex: 1, flexDirection: 'row', backgroundColor: colors.card, borderRadius: radii.lg, marginBottom: spacing.md, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
+  card: { flex: 1, backgroundColor: dark.surface, borderRadius: radii.lg, marginBottom: spacing.md, overflow: 'hidden', borderWidth: 1, borderColor: dark.border },
   cardWeb: {
-    flexDirection: 'column',
     ...shadows.sm,
     transitionProperty: 'transform, box-shadow',
     transitionDuration: '160ms',
     transitionTimingFunction: 'ease-out',
   } as any,
-  cardHovered: { transform: [{ translateY: -3 }], borderColor: colors.borderStrong, ...shadows.md },
-  image: { width: 100, height: 100, backgroundColor: colors.cardMuted },
-  imageWeb: { width: '100%', height: 140 },
+  cardHovered: { transform: [{ translateY: -3 }], borderColor: dark.gold, ...shadows.md },
+  imageWrap: { position: 'relative' },
+  image: { width: '100%', height: 140, backgroundColor: dark.surfaceAlt },
+  imageWeb: { height: 150 },
   imagePlaceholder: { alignItems: 'center', justifyContent: 'center' },
-  cardBody: { flex: 1, padding: spacing.md, justifyContent: 'center' },
-  cardBadgeRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xs },
-  typePill: { backgroundColor: colors.primarySoft, borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: 2, marginRight: spacing.sm },
-  typePillText: { fontSize: 10, fontWeight: '700', color: colors.primaryDark, textTransform: 'uppercase', letterSpacing: 0.3 },
-  cardCategory: { fontSize: 11, color: colors.textMuted, textTransform: 'capitalize' },
-  cardTitle: { fontSize: 14, fontWeight: '600', color: colors.textPrimary, lineHeight: 18 },
-  cardPrice: { fontSize: 19, fontFamily: fonts.displayBold, color: colors.textPrimary, marginTop: spacing.sm },
-  ratingRow: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.xs, gap: 4 },
-  ratingText: { fontSize: 12, fontWeight: '600', color: colors.textSecondary },
-  empty: { textAlign: 'center', color: colors.textMuted, marginTop: 40 },
+  typePill: { position: 'absolute', top: spacing.sm, left: spacing.sm, backgroundColor: 'rgba(21,17,13,0.78)', borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: 3 },
+  typePillText: { fontSize: 10, fontWeight: '700', color: dark.gold, textTransform: 'uppercase', letterSpacing: 0.3 },
+  ratingPill: { position: 'absolute', top: spacing.sm, right: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(21,17,13,0.78)', borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: 3 },
+  ratingText: { fontSize: 11, fontWeight: '700', color: dark.textPrimary },
+  cardBody: { padding: spacing.md },
+  cardTitle: { fontSize: 14, fontWeight: '600', color: dark.textPrimary, lineHeight: 18 },
+  cardPrice: { fontSize: 18, fontFamily: fonts.displayBold, color: dark.gold, marginTop: spacing.sm },
+  empty: { textAlign: 'center', color: dark.textMuted, marginTop: 40 },
 });
