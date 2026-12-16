@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   // La sombra hacia abajo la separa del contenido como una barra flotante
   // (profundidad real, no solo un borde de color).
   navbar: {
-    backgroundColor: colors.dark.bg,
+    backgroundColor: colors.dark.surface,
     borderBottomWidth: 3,
     borderBottomColor: colors.dark.gold,
     shadowColor: '#000',
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   } as any,
   loginBtnHovered: { backgroundColor: colors.dark.goldDark },
   loginBtnPressed: { transform: [{ scale: 0.97 }] } as any,
-  loginBtnText: { marginLeft: spacing.sm, fontSize: 14, fontWeight: '700', color: colors.dark.bg },
+  loginBtnText: { marginLeft: spacing.sm, fontSize: 14, fontWeight: '700', color: colors.dark.surface },
   content: { flex: 1 },
   contentInner: { maxWidth: 1120, width: '100%', alignSelf: 'center', paddingVertical: spacing.xxl },
 });

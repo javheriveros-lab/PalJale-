@@ -9,6 +9,9 @@ import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 import { useSearch } from '../../src/contexts/SearchContext';
 import Hero from '../../src/components/Hero';
 import CategoryTaxonomy from '../../src/components/CategoryTaxonomy';
+import ProductCarousel from '../../src/components/ProductCarousel';
+import PromoBanner from '../../src/components/PromoBanner';
+import BenefitsStrip from '../../src/components/BenefitsStrip';
 
 const CATEGORIES: Category[] = ['maquinaria', 'herramientas', 'materiales', 'personal'];
 const TRANSACTIONS: TransactionType[] = ['venta', 'renta'];
@@ -47,6 +50,18 @@ export default function HomeScreen() {
     if (sortBy === 'precio-desc') return [...products].sort((a, b) => b.price_mxn - a.price_mxn);
     return products;
   }, [products, sortBy]);
+
+  // Carruseles con datos reales (nada de "ofertas" inventadas): los mejor
+  // valorados y los más recientes, igual que haría cualquier marketplace,
+  // pero derivados de los campos que ya existen (rating, created_at).
+  const topRated = useMemo(
+    () => [...products].filter((p) => p.rating > 0).sort((a, b) => b.rating - a.rating).slice(0, 10),
+    [products]
+  );
+  const newest = useMemo(
+    () => [...products].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 10),
+    [products]
+  );
 
   const loadProducts = useCallback(async () => {
     try {
@@ -107,6 +122,23 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.container}>
       <Hero onExplore={() => inputRef.current?.focus()} onSecondary={() => router.push('/map')} />
       <CategoryTaxonomy onSelectCategory={setCategory} />
+      <ProductCarousel
+        title="Los mejor valorados"
+        products={topRated}
+        onPressProduct={(item) => router.push(`/product/${item.id}`)}
+      />
+      <PromoBanner
+        title="¿Tienes maquinaria, herramientas o personal disponible?"
+        subtitle="Publica tu equipo o tus servicios en Pal Jale y llega a empresas y obras que los necesitan."
+        ctaLabel="Publicar en Pal Jale"
+        onPress={() => router.push('/provider')}
+      />
+      <ProductCarousel
+        title="Recién publicado"
+        products={newest}
+        onPressProduct={(item) => router.push(`/product/${item.id}`)}
+      />
+      <BenefitsStrip />
       <View style={styles.catalogSection}>
         <View style={styles.catalogHeaderRow}>
           <View>
@@ -181,7 +213,7 @@ export default function HomeScreen() {
           </View>
         </View>
       </View>
-      {loading ? <ActivityIndicator style={styles.loader} color={colors.dark.gold} /> : (
+      {loading ? <ActivityIndicator style={styles.loader} color={colors.dark.textOnLight} /> : (
         <FlatList
           data={sortedProducts}
           keyExtractor={(item) => item.id}
@@ -214,20 +246,22 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
   },
-  catalogTitle: { fontSize: 18, fontFamily: fonts.displayBold, color: dark.textPrimary, textTransform: 'uppercase', letterSpacing: 0.3 },
-  catalogCount: { fontSize: 12.5, color: dark.textMuted, marginTop: 2 },
+  catalogTitle: { fontSize: 18, fontFamily: fonts.displayBold, color: dark.textOnLight, textTransform: 'uppercase', letterSpacing: 0.3 },
+  catalogCount: { fontSize: 12.5, color: dark.textOnLightMuted, marginTop: 2 },
   sortRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  sortLabel: { fontSize: 12, fontWeight: '600', color: dark.textMuted, marginRight: 2 },
+  sortLabel: { fontSize: 12, fontWeight: '600', color: dark.textOnLightMuted, marginRight: 2 },
   sortChip: {
     borderWidth: 1,
-    borderColor: dark.border,
+    borderColor: dark.borderOnLight,
     borderRadius: radii.full,
     paddingHorizontal: spacing.md,
     paddingVertical: 6,
     transitionProperty: 'background-color, border-color, transform',
     transitionDuration: '150ms',
   } as any,
-  sortChipActive: { backgroundColor: dark.goldSoft, borderColor: dark.gold },
+  // Relleno oscuro (no el dorado translúcido de antes) para que el texto
+  // dorado del chip activo se lea bien sobre la arcilla clara.
+  sortChipActive: { backgroundColor: dark.surfaceAlt, borderColor: dark.gold },
   // Press feedback compartido por todos los chips (filtro, tipo, orden) —
   // mismo lenguaje táctil en todo el toolbar de catálogo.
   chipPressed: { transform: [{ scale: 0.96 }] } as any,
@@ -246,16 +280,16 @@ const styles = StyleSheet.create({
   filterChip: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: dark.border,
+    borderColor: dark.borderOnLight,
     borderRadius: radii.full,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     transitionProperty: 'background-color, border-color, transform',
     transitionDuration: '150ms',
   } as any,
-  filterChipHovered: { backgroundColor: 'rgba(255,255,255,0.06)' },
+  filterChipHovered: { backgroundColor: 'rgba(36,20,8,0.06)' },
   filterActive: { backgroundColor: dark.surfaceAlt, borderColor: dark.surfaceAlt },
-  filterText: { fontSize: 12, fontWeight: '600', color: dark.textSecondary, textTransform: 'capitalize' },
+  filterText: { fontSize: 12, fontWeight: '600', color: dark.textOnLightMuted, textTransform: 'capitalize' },
   filterTextActive: { color: dark.textPrimary },
   typeChips: { flexDirection: 'row', gap: spacing.sm },
   typeChip: {
@@ -264,12 +298,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xs,
     borderWidth: 1,
-    borderColor: dark.border,
+    borderColor: dark.borderOnLight,
     transitionProperty: 'background-color, border-color, transform',
     transitionDuration: '150ms',
   } as any,
-  typeActive: { backgroundColor: dark.goldSoft, borderColor: dark.gold },
-  typeText: { fontSize: 12, fontWeight: '600', color: dark.textSecondary, textTransform: 'capitalize' },
+  // Relleno oscuro (no el dorado translúcido de antes) para que el texto
+  // dorado del chip activo se lea bien sobre la arcilla clara.
+  typeActive: { backgroundColor: dark.surfaceAlt, borderColor: dark.gold },
+  typeText: { fontSize: 12, fontWeight: '600', color: dark.textOnLightMuted, textTransform: 'capitalize' },
   typeTextActive: { color: dark.gold },
   loader: { marginTop: 40 },
   list: { padding: spacing.lg, paddingBottom: 40 },
@@ -297,5 +333,5 @@ const styles = StyleSheet.create({
   cardBody: { padding: spacing.md },
   cardTitle: { fontSize: 14, fontWeight: '600', color: dark.textPrimary, lineHeight: 18 },
   cardPrice: { fontSize: 18, fontFamily: fonts.displayBold, color: dark.gold, marginTop: spacing.sm },
-  empty: { textAlign: 'center', color: dark.textMuted, marginTop: 40 },
+  empty: { textAlign: 'center', color: dark.textOnLightMuted, marginTop: 40 },
 });

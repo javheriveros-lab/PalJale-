@@ -44,7 +44,7 @@ export default function Hero({ onExplore, onSecondary }: Props) {
       >
         <LinearGradient
           colors={isDesktop
-            ? [dark.bg, 'rgba(21,17,13,0.94)', 'rgba(21,17,13,0.55)', 'rgba(21,17,13,0)']
+            ? [dark.surface, 'rgba(21,17,13,0.94)', 'rgba(21,17,13,0.55)', 'rgba(21,17,13,0)']
             : ['rgba(21,17,13,0)', 'rgba(21,17,13,0.25)', 'rgba(21,17,13,0.95)']}
           locations={isDesktop ? [0, 0.38, 0.62, 1] : [0, 0.45, 1]}
           start={isDesktop ? { x: 0, y: 0 } : { x: 0, y: 0 }}
@@ -135,7 +135,7 @@ const driftLayerWeb = {
 } as any;
 
 const styles = StyleSheet.create({
-  hero: { width: '100%', justifyContent: 'center', backgroundColor: dark.bg },
+  hero: { width: '100%', justifyContent: 'center', backgroundColor: dark.surface },
   heroDesktopCap: { maxHeight: 600 },
   heroImage: { resizeMode: 'cover' },
   heroContent: { padding: spacing.xl, maxWidth: 640 },
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   // Feedback en el instante del press, no solo en hover — confirma que la
   // interfaz "escuchó" el clic antes de que se resuelva la acción.
   ctaPressed: { transform: [{ scale: 0.97 }] } as any,
-  ctaPrimaryText: { color: dark.bg, fontWeight: '700', fontSize: 14 },
+  ctaPrimaryText: { color: dark.surface, fontWeight: '700', fontSize: 14 },
   ctaSecondary: {
     borderWidth: 1,
     borderColor: 'rgba(245,241,234,0.4)',
