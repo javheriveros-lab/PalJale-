@@ -5,6 +5,8 @@ import { Category } from '../types/models';
 
 const IS_WEB = Platform.OS === 'web';
 const dark = colors.dark;
+const GAP = spacing.md;
+const CONTAINER_PADDING = spacing.lg;
 
 export type CategoryCounts = Record<string, { count: number; min_price_mxn: number | null }>;
 
@@ -29,7 +31,21 @@ interface Props {
 
 export default function PillarsRow({ selected, onSelectCategory, onSeeAll, counts, total }: Props) {
   const { width } = useWindowDimensions();
-  const columns = IS_WEB && width >= 980 ? 5 : IS_WEB && width >= 480 ? 3 : 2;
+  const columns = width >= 980 ? 5 : width >= 560 ? 3 : 2;
+
+  // En web se usa CSS Grid real (grid-template-columns + items-stretch):
+  // es lo único que garantiza las 5 columnas en una sola hilera con el
+  // mismo alto exacto en cada tarjeta. El flexBasis en porcentaje + gap
+  // que había antes no cuadraba (20% × 5 + 4 gaps > 100%), así que el
+  // último pilar se iba a una segunda línea y se veía "estirado".
+  // En nativo (sin CSS Grid) se calcula el ancho exacto en px para evitar
+  // el mismo problema de redondeo con flexBasis + gap.
+  const rowStyle = IS_WEB
+    ? ([styles.row, { display: 'grid', gridTemplateColumns: `repeat(${columns}, 1fr)` }] as any)
+    : styles.row;
+  const nativeTileWidth = !IS_WEB
+    ? (width - CONTAINER_PADDING * 2 - GAP * (columns - 1)) / columns
+    : undefined;
 
   return (
     <View style={styles.container}>
@@ -46,7 +62,7 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
           </Pressable>
         )}
       </View>
-      <View style={styles.row}>
+      <View style={rowStyle}>
         {PILLARS.map((pillar) => {
           const active = selected === pillar.category;
           const stat = counts?.[pillar.category];
@@ -56,7 +72,7 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
               onPress={() => onSelectCategory(pillar.category)}
               style={({ pressed }: any) => [
                 styles.tile,
-                { flexBasis: `${100 / columns}%` },
+                !IS_WEB && { width: nativeTileWidth },
                 pressed && styles.tilePressed,
               ]}
             >
@@ -74,6 +90,9 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
                       </View>
                     )}
                   </View>
+                  {/* flex:1 + justifyContent:center absorbe cualquier diferencia de
+                      ancho de texto entre pilares sin cambiar el alto de la foto ni
+                      el alto total de la tarjeta (que ya es uniforme por el grid). */}
                   <View style={styles.body}>
                     <Text style={[styles.label, active && styles.labelActive]}>{pillar.label}</Text>
                     {/* Conteo real calculado en el backend (no cifras de ejemplo) — si
@@ -101,12 +120,12 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
 }
 
 const styles = StyleSheet.create({
-  container: { paddingTop: spacing.xl, marginBottom: spacing.xxl },
+  container: { paddingTop: spacing.xl, marginBottom: spacing.xl },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: CONTAINER_PADDING,
     marginBottom: spacing.md,
     gap: spacing.sm,
   },
@@ -115,8 +134,12 @@ const styles = StyleSheet.create({
   seeAllHovered: { opacity: 0.75 },
   seeAllPressed: { opacity: 0.55 } as any,
   seeAllText: { fontSize: 13, fontWeight: '700', color: dark.accent },
-  row: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.lg, gap: spacing.md },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', paddingHorizontal: CONTAINER_PADDING, gap: GAP } as any,
+  // height:'100%' hace que la tarjeta llene la celda del grid (que el grid
+  // ya estiró al alto de la fila más alta) — sin esto, el grid estira la
+  // celda pero el contenido de adentro seguiría con su alto natural.
   tile: {
+    height: '100%',
     transitionProperty: 'transform',
     transitionDuration: '160ms',
     transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
@@ -125,6 +148,7 @@ const styles = StyleSheet.create({
   // Misma tarjeta de grafito + mismo radio + misma proporción de foto en
   // los 5 pilares: nada de columnas o alturas distintas entre uno y otro.
   card: {
+    flex: 1,
     backgroundColor: dark.surface,
     borderRadius: radii.lg,
     borderWidth: 1,
@@ -140,7 +164,7 @@ const styles = StyleSheet.create({
   photo: { width: '100%', aspectRatio: 4 / 3 },
   tag: { position: 'absolute', top: spacing.sm, left: spacing.sm, backgroundColor: dark.accent, borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: 3 },
   tagText: { fontSize: 9.5, fontWeight: '800', color: dark.surface, letterSpacing: 0.3 },
-  body: { paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, alignItems: 'center' },
+  body: { flex: 1, justifyContent: 'center', paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, alignItems: 'center' },
   label: { fontSize: 13.5, fontWeight: '700', color: dark.textPrimary, textAlign: 'center' },
   // dark.accent (no accentDark): accentDark es un naranja pensado para
   // texto sobre superficies claras — sobre la tarjeta de grafito oscura

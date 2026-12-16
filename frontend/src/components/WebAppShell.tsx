@@ -163,7 +163,13 @@ const styles = StyleSheet.create({
   // incluye el ancho de la barra de scroll, ese cálculo se pasa por unos
   // px y puede generar una franja/scroll horizontal fantasma — este
   // overflow lo recorta sin afectar el resto del layout.
-  root: { flex: 1, backgroundColor: colors.bg, overflowX: 'hidden' } as any,
+  // El lienzo del shell es oscuro (no colors.bg, el tono claro de las
+  // pantallas internas como carrito/perfil): la navbar siempre es oscura,
+  // y en monitores anchos el contenido centrado (maxWidth 1280) deja ver
+  // este fondo a los lados — con colors.bg ahí se veían franjas blancas
+  // "duras" junto al catálogo oscuro. Las pantallas con tema claro siguen
+  // viéndose bien porque ya traen su propio fondo claro en su contenedor.
+  root: { flex: 1, backgroundColor: colors.dark.bg, overflowX: 'hidden' } as any,
   // Barra oscura de alto contraste en vez del navbar blanco genérico —
   // más cercana a una señalética de obra que a una plantilla de SaaS.
   // La sombra hacia abajo la separa del contenido como una barra flotante
