@@ -9,13 +9,40 @@ const dark = colors.dark;
 type Tile = { label: string; slug: string; image?: any };
 type Section = { title: string; category: Category; items: Tile[] };
 
-// Solo 4 de las 29 fotos de subcategoría existen por ahora (el resto las
-// sube el usuario). Mientras no exista el archivo, la casilla se muestra
-// con un marcador neutro en vez de inventar una imagen.
-const maquinariaCamiones = require('../../assets/images/categories/maquinaria-camiones.png');
-const maquinariaExcavadoras = require('../../assets/images/categories/maquinaria-excavadoras.png');
-const maquinariaPlantas = require('../../assets/images/categories/maquinaria-plantas-concreto.png');
-const maquinariaTaladradoras = require('../../assets/images/categories/maquinaria-taladradoras-perforadoras.png');
+// Fotos reales de catálogo (no genéricas de IA) para cada subcategoría.
+// "Trabajos en Alturas" queda sin foto hasta que el usuario la mande: no se
+// inventa un marcador con una imagen que no es la suya.
+const img = {
+  maquinariaCamiones: require('../../assets/images/categories/maquinaria-camiones.jpg'),
+  maquinariaExcavadoras: require('../../assets/images/categories/maquinaria-excavadoras.jpg'),
+  maquinariaPlantas: require('../../assets/images/categories/maquinaria-plantas-concreto.jpg'),
+  maquinariaTaladradoras: require('../../assets/images/categories/maquinaria-taladradoras-perforadoras.jpg'),
+  maquinariaAndamios: require('../../assets/images/categories/maquinaria-andamios.jpg'),
+  maquinariaBulldozers: require('../../assets/images/categories/maquinaria-bulldozers.jpg'),
+  maquinariaCompactadoras: require('../../assets/images/categories/maquinaria-compactadoras.jpg'),
+  herramientasDemolicion: require('../../assets/images/categories/herramientas-demolicion.jpg'),
+  herramientasEquipoSeguridad: require('../../assets/images/categories/herramientas-equipo-seguridad.jpg'),
+  herramientasElectrica: require('../../assets/images/categories/herramientas-herramienta-electrica.jpg'),
+  herramientasMedicion: require('../../assets/images/categories/herramientas-medicion-precision.jpg'),
+  herramientasManual: require('../../assets/images/categories/herramientas-herramienta-manual.jpg'),
+  materialesPaneles: require('../../assets/images/categories/materiales-paneles-tablarroca.jpg'),
+  materialesTubos: require('../../assets/images/categories/materiales-tubos-conexiones.jpg'),
+  materialesPisos: require('../../assets/images/categories/materiales-pisos-terminados.jpg'),
+  materialesElectricoHidraulico: require('../../assets/images/categories/materiales-electrico-hidraulico.jpg'),
+  materialesCementoArenaGrava: require('../../assets/images/categories/materiales-cemento-arena-grava.jpg'),
+  materialesLadrilloBloqueMadera: require('../../assets/images/categories/materiales-ladrillo-bloque-madera.jpg'),
+  materialesImpermeabilizantes: require('../../assets/images/categories/materiales-impermeabilizantes-pinturas.jpg'),
+  personalIngenieros: require('../../assets/images/categories/personal-ingenieros.jpg'),
+  personalArquitectos: require('../../assets/images/categories/personal-arquitectos.jpg'),
+  personalElectricista: require('../../assets/images/categories/personal-electricista.jpg'),
+  personalMaquinistas: require('../../assets/images/categories/personal-maquinistas.jpg'),
+  personalSoldadores: require('../../assets/images/categories/personal-soldadores-cerrajeros.jpg'),
+  personalAlbaniles: require('../../assets/images/categories/personal-albaniles.jpg'),
+  personalCarpinteros: require('../../assets/images/categories/personal-carpinteros.jpg'),
+  personalPlomeros: require('../../assets/images/categories/personal-plomeros.jpg'),
+  personalAyudanteGeneral: require('../../assets/images/categories/personal-ayudante-general.jpg'),
+  personalTrabajosAlturas: require('../../assets/images/categories/personal-trabajos-alturas.jpg'),
+};
 
 // Taxonomía replicada de la referencia del usuario. Las subcategorías no
 // existen como campo filtrable en el backend, así que cada casilla filtra
@@ -25,53 +52,53 @@ const TAXONOMY: Section[] = [
     title: 'Compra o Renta Maquinaria',
     category: 'maquinaria',
     items: [
-      { label: 'Camiones', slug: 'camiones', image: maquinariaCamiones },
-      { label: 'Excavadoras y más', slug: 'excavadoras', image: maquinariaExcavadoras },
-      { label: 'Plantas de concreto', slug: 'plantas-concreto', image: maquinariaPlantas },
-      { label: 'Taladradoras y Perforadoras', slug: 'taladradoras-perforadoras', image: maquinariaTaladradoras },
-      { label: 'Andamios', slug: 'andamios' },
-      { label: 'Bulldozers', slug: 'bulldozers' },
-      { label: 'Compactadoras', slug: 'compactadoras' },
+      { label: 'Camiones', slug: 'camiones', image: img.maquinariaCamiones },
+      { label: 'Excavadoras y más', slug: 'excavadoras', image: img.maquinariaExcavadoras },
+      { label: 'Plantas de concreto', slug: 'plantas-concreto', image: img.maquinariaPlantas },
+      { label: 'Taladradoras y Perforadoras', slug: 'taladradoras-perforadoras', image: img.maquinariaTaladradoras },
+      { label: 'Andamios', slug: 'andamios', image: img.maquinariaAndamios },
+      { label: 'Bulldozers', slug: 'bulldozers', image: img.maquinariaBulldozers },
+      { label: 'Compactadoras', slug: 'compactadoras', image: img.maquinariaCompactadoras },
     ],
   },
   {
     title: 'Compra o Renta Herramientas',
     category: 'herramientas',
     items: [
-      { label: 'Demolición', slug: 'demolicion' },
-      { label: 'Equipo de seguridad', slug: 'equipo-seguridad' },
-      { label: 'Herramienta Eléctrica', slug: 'herramienta-electrica' },
-      { label: 'Medición y Precisión', slug: 'medicion-precision' },
-      { label: 'Herramienta Manual', slug: 'herramienta-manual' },
+      { label: 'Demolición', slug: 'demolicion', image: img.herramientasDemolicion },
+      { label: 'Equipo de seguridad', slug: 'equipo-seguridad', image: img.herramientasEquipoSeguridad },
+      { label: 'Herramienta Eléctrica', slug: 'herramienta-electrica', image: img.herramientasElectrica },
+      { label: 'Medición y Precisión', slug: 'medicion-precision', image: img.herramientasMedicion },
+      { label: 'Herramienta Manual', slug: 'herramienta-manual', image: img.herramientasManual },
     ],
   },
   {
     title: 'Materiales de construcción',
     category: 'materiales',
     items: [
-      { label: 'Paneles y Tablarroca', slug: 'paneles-tablarroca' },
-      { label: 'Tubos y conexiones', slug: 'tubos-conexiones' },
-      { label: 'Pisos y Terminados', slug: 'pisos-terminados' },
-      { label: 'Material Eléctrico e Hidráulico', slug: 'electrico-hidraulico' },
-      { label: 'Cemento, arena y grava', slug: 'cemento-arena-grava' },
-      { label: 'Ladrillo, bloque y madera', slug: 'ladrillo-bloque-madera' },
-      { label: 'Impermeabilizantes y pinturas', slug: 'impermeabilizantes-pinturas' },
+      { label: 'Paneles y Tablarroca', slug: 'paneles-tablarroca', image: img.materialesPaneles },
+      { label: 'Tubos y conexiones', slug: 'tubos-conexiones', image: img.materialesTubos },
+      { label: 'Pisos y Terminados', slug: 'pisos-terminados', image: img.materialesPisos },
+      { label: 'Material Eléctrico e Hidráulico', slug: 'electrico-hidraulico', image: img.materialesElectricoHidraulico },
+      { label: 'Cemento, arena y grava', slug: 'cemento-arena-grava', image: img.materialesCementoArenaGrava },
+      { label: 'Ladrillo, bloque y madera', slug: 'ladrillo-bloque-madera', image: img.materialesLadrilloBloqueMadera },
+      { label: 'Impermeabilizantes y pinturas', slug: 'impermeabilizantes-pinturas', image: img.materialesImpermeabilizantes },
     ],
   },
   {
     title: 'Personal de construcción',
     category: 'personal',
     items: [
-      { label: 'Ingenieros', slug: 'ingenieros' },
-      { label: 'Arquitectos', slug: 'arquitectos' },
-      { label: 'Electricista', slug: 'electricista' },
-      { label: 'Maquinistas', slug: 'maquinistas' },
-      { label: 'Soldadores y cerrajeros', slug: 'soldadores-cerrajeros' },
-      { label: 'Albañiles', slug: 'albaniles' },
-      { label: 'Carpinteros', slug: 'carpinteros' },
-      { label: 'Plomeros', slug: 'plomeros' },
-      { label: 'Pintores', slug: 'pintores' },
-      { label: 'Ayudante General', slug: 'ayudante-general' },
+      { label: 'Ingenieros', slug: 'ingenieros', image: img.personalIngenieros },
+      { label: 'Arquitectos', slug: 'arquitectos', image: img.personalArquitectos },
+      { label: 'Electricista', slug: 'electricista', image: img.personalElectricista },
+      { label: 'Maquinistas', slug: 'maquinistas', image: img.personalMaquinistas },
+      { label: 'Soldadores y cerrajeros', slug: 'soldadores-cerrajeros', image: img.personalSoldadores },
+      { label: 'Albañiles', slug: 'albaniles', image: img.personalAlbaniles },
+      { label: 'Carpinteros', slug: 'carpinteros', image: img.personalCarpinteros },
+      { label: 'Plomeros', slug: 'plomeros', image: img.personalPlomeros },
+      { label: 'Trabajos en Alturas', slug: 'trabajos-alturas', image: img.personalTrabajosAlturas },
+      { label: 'Ayudante General', slug: 'ayudante-general', image: img.personalAyudanteGeneral },
     ],
   },
 ];
