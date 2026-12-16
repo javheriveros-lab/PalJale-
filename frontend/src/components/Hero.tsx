@@ -53,7 +53,6 @@ export default function Hero({ onExplore, onSecondary }: Props) {
         />
         {IS_WEB && <View style={driftLayerWeb} pointerEvents="none" />}
         <View style={[styles.heroContent, isDesktop && styles.heroContentDesktop]}>
-          <Text style={styles.eyebrow}>PLATAFORMA INDUSTRIAL B2B</Text>
           <Text style={[styles.heroTitle, isDesktop && styles.heroTitleDesktop]}>
             Construyendo con{'\n'}precisión y respaldo
           </Text>
@@ -63,7 +62,11 @@ export default function Hero({ onExplore, onSecondary }: Props) {
           <View style={styles.ctaRow}>
             {onExplore && (
               <Pressable
-                style={({ hovered }: any) => [styles.ctaPrimary, IS_WEB && hovered && styles.ctaPrimaryHovered]}
+                style={({ hovered, pressed }: any) => [
+                  styles.ctaPrimary,
+                  IS_WEB && hovered && styles.ctaPrimaryHovered,
+                  pressed && styles.ctaPressed,
+                ]}
                 onPress={onExplore}
               >
                 <Text style={styles.ctaPrimaryText}>Explorar catálogo</Text>
@@ -71,7 +74,11 @@ export default function Hero({ onExplore, onSecondary }: Props) {
             )}
             {onSecondary && (
               <Pressable
-                style={({ hovered }: any) => [styles.ctaSecondary, IS_WEB && hovered && styles.ctaSecondaryHovered]}
+                style={({ hovered, pressed }: any) => [
+                  styles.ctaSecondary,
+                  IS_WEB && hovered && styles.ctaSecondaryHovered,
+                  pressed && styles.ctaPressed,
+                ]}
                 onPress={onSecondary}
               >
                 <Text style={styles.ctaSecondaryText}>Ver en el mapa</Text>
@@ -130,14 +137,6 @@ const styles = StyleSheet.create({
   heroImage: { resizeMode: 'cover' },
   heroContent: { padding: spacing.xl, maxWidth: 640 },
   heroContentDesktop: { paddingHorizontal: spacing.xxxl, maxWidth: 560 },
-  eyebrow: {
-    color: dark.gold,
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 2,
-    textTransform: 'uppercase',
-    marginBottom: spacing.md,
-  },
   heroTitle: {
     color: dark.textPrimary,
     fontFamily: fonts.displayBold,
@@ -160,10 +159,13 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     borderRadius: 6,
     transitionProperty: 'background-color, transform',
-    transitionDuration: '180ms',
-    transitionTimingFunction: 'ease-out',
+    transitionDuration: '160ms',
+    transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
   } as any,
   ctaPrimaryHovered: { backgroundColor: dark.goldDark, transform: [{ translateY: -1 }] },
+  // Feedback en el instante del press, no solo en hover — confirma que la
+  // interfaz "escuchó" el clic antes de que se resuelva la acción.
+  ctaPressed: { transform: [{ scale: 0.97 }] } as any,
   ctaPrimaryText: { color: dark.bg, fontWeight: '700', fontSize: 14 },
   ctaSecondary: {
     borderWidth: 1,
@@ -172,8 +174,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     borderRadius: 6,
     transitionProperty: 'background-color, border-color, transform',
-    transitionDuration: '180ms',
-    transitionTimingFunction: 'ease-out',
+    transitionDuration: '160ms',
+    transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
   } as any,
   ctaSecondaryHovered: { backgroundColor: 'rgba(255,255,255,0.08)', borderColor: dark.textPrimary, transform: [{ translateY: -1 }] },
   ctaSecondaryText: { color: dark.textPrimary, fontWeight: '600', fontSize: 14 },

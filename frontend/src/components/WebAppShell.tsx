@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useRouter, usePathname } from 'expo-router';
 import { Home, MapPin, ClipboardList, User, ShoppingCart, LogIn, Search } from 'lucide-react-native';
@@ -23,6 +23,7 @@ export default function WebAppShell({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const { user } = useAuth();
   const { q, setQ, inputRef } = useSearch();
+  const [searchFocused, setSearchFocused] = useState(false);
   const isHome = pathname === '/' || pathname === '/index' || pathname === '/(tabs)';
 
   function submitSearch() {
@@ -39,12 +40,15 @@ export default function WebAppShell({ children }: { children: React.ReactNode })
     <View style={styles.root}>
       <View style={styles.navbar}>
         <View style={styles.navInner}>
-          <Pressable style={styles.brand} onPress={() => router.push('/')}>
+          <Pressable
+            style={({ pressed }: any) => [styles.brand, pressed && styles.brandPressed]}
+            onPress={() => router.push('/')}
+          >
             <Logo variant="mark" size={32} />
             <Text style={styles.brandText}>Pal Jale</Text>
           </Pressable>
-          <View style={styles.navSearchBox}>
-            <Search size={16} color="#a8a29e" />
+          <View style={[styles.navSearchBox, searchFocused && styles.navSearchBoxFocused]}>
+            <Search size={16} color={searchFocused ? colors.dark.gold : '#a8a29e'} />
             <TextInput
               ref={inputRef}
               style={styles.navSearchInput as any}
@@ -53,6 +57,8 @@ export default function WebAppShell({ children }: { children: React.ReactNode })
               value={q}
               onChangeText={setQ}
               onSubmitEditing={submitSearch}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
               returnKeyType="search"
             />
           </View>
@@ -63,7 +69,12 @@ export default function WebAppShell({ children }: { children: React.ReactNode })
               return (
                 <Pressable
                   key={item.href}
-                  style={({ hovered }: any) => [styles.link, active && styles.linkActive, hovered && !active && styles.linkHovered]}
+                  style={({ hovered, pressed }: any) => [
+                    styles.link,
+                    active && styles.linkActive,
+                    hovered && !active && styles.linkHovered,
+                    pressed && styles.linkPressed,
+                  ]}
                   onPress={() => router.push(item.href as any)}
                 >
                   <Icon size={17} color={active ? colors.dark.gold : '#a8a29e'} />
@@ -73,7 +84,11 @@ export default function WebAppShell({ children }: { children: React.ReactNode })
             })}
             {!user && (
               <Pressable
-                style={({ hovered }: any) => [styles.loginBtn, hovered && styles.loginBtnHovered]}
+                style={({ hovered, pressed }: any) => [
+                  styles.loginBtn,
+                  hovered && styles.loginBtnHovered,
+                  pressed && styles.loginBtnPressed,
+                ]}
                 onPress={() => router.push('/(auth)/login')}
               >
                 <LogIn size={16} color={colors.dark.bg} />
@@ -104,7 +119,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xxl,
     paddingVertical: spacing.md,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', marginRight: spacing.xxl },
+  brand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: spacing.xxl,
+    transitionProperty: 'opacity',
+    transitionDuration: '120ms',
+  } as any,
+  brandPressed: { opacity: 0.75 } as any,
   brandText: { marginLeft: spacing.sm, fontSize: 19, fontFamily: fonts.displayBold, letterSpacing: 0.5, color: colors.white, textTransform: 'uppercase' },
   // Buscador pegado a la derecha del logo (pedido explícito del usuario, en
   // vez de la caja blanca flotante que había debajo del hero) — crece hasta
@@ -121,16 +143,52 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     height: 38,
-  },
+    transitionProperty: 'border-color, box-shadow',
+    transitionDuration: '150ms',
+  } as any,
+  // Reemplaza el outline nativo que quitamos en el input (ve abajo) por un
+  // halo propio — quitar el foco sin sustituto rompe la navegación por
+  // teclado.
+  navSearchBoxFocused: {
+    borderColor: colors.dark.gold,
+    shadowColor: colors.dark.gold,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.35,
+    shadowRadius: 5,
+    elevation: 2,
+  } as any,
   navSearchInput: { flex: 1, marginLeft: spacing.sm, fontSize: 14, color: colors.white, outlineStyle: 'none' } as any,
   links: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginLeft: 'auto', paddingLeft: spacing.lg },
-  link: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radii.sm, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  link: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.sm,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+    transitionProperty: 'background-color, border-color',
+    transitionDuration: '150ms',
+  } as any,
   linkActive: { borderBottomColor: colors.dark.gold },
   linkHovered: { backgroundColor: 'rgba(255,255,255,0.06)' },
+  linkPressed: { opacity: 0.7 } as any,
   linkText: { marginLeft: spacing.sm, fontSize: 14, fontWeight: '600', color: '#a8a29e' },
   linkTextActive: { color: colors.white },
-  loginBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.dark.gold, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radii.md, marginLeft: spacing.sm, ...shadows.sm },
+  loginBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.dark.gold,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.md,
+    marginLeft: spacing.sm,
+    transitionProperty: 'background-color, transform',
+    transitionDuration: '150ms',
+    ...shadows.sm,
+  } as any,
   loginBtnHovered: { backgroundColor: colors.dark.goldDark },
+  loginBtnPressed: { transform: [{ scale: 0.97 }] } as any,
   loginBtnText: { marginLeft: spacing.sm, fontSize: 14, fontWeight: '700', color: colors.dark.bg },
   content: { flex: 1 },
   contentInner: { maxWidth: 1120, width: '100%', alignSelf: 'center', paddingVertical: spacing.xxl },

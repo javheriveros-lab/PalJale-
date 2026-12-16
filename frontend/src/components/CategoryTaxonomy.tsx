@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, Pressable, StyleSheet, Platform, Animated, useWindowDimensions } from 'react-native';
+import { View, Text, Image, Pressable, StyleSheet, Platform, Animated, Easing, useWindowDimensions } from 'react-native';
 import { colors, spacing, radii } from '../theme';
 import { Category } from '../types/models';
 
@@ -134,8 +134,9 @@ function TaxonomySection({
   useEffect(() => {
     Animated.timing(fade, {
       toValue: 1,
-      duration: 520,
+      duration: 420,
       delay: index * 90,
+      easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
   }, [fade, index]);
@@ -154,7 +155,11 @@ function TaxonomySection({
         <Text style={styles.sectionTitle}>{section.title}</Text>
         <Pressable
           onPress={() => onSelectCategory(section.category)}
-          style={({ hovered }: any) => [styles.seeAll, IS_WEB && hovered && styles.seeAllHovered]}
+          style={({ hovered, pressed }: any) => [
+            styles.seeAll,
+            IS_WEB && hovered && styles.seeAllHovered,
+            pressed && styles.seeAllPressed,
+          ]}
         >
           <Text style={styles.seeAllText}>Ver todo</Text>
         </Pressable>
@@ -164,20 +169,25 @@ function TaxonomySection({
           <Pressable
             key={item.slug}
             onPress={() => onSelectCategory(section.category)}
-            style={({ hovered }: any) => [
+            style={({ hovered, pressed }: any) => [
               styles.tile,
               { flexBasis: `${100 / columns}%` },
               IS_WEB && hovered && styles.tileHovered,
+              IS_WEB && pressed && styles.tilePressed,
             ]}
           >
-            <View style={styles.tilePhotoWrap}>
-              {item.image ? (
-                <Image source={item.image} style={styles.tilePhoto} resizeMode="cover" />
-              ) : (
-                <View style={styles.tilePhotoPlaceholder} />
-              )}
-            </View>
-            <Text style={styles.tileLabel} numberOfLines={2}>{item.label}</Text>
+            {({ hovered }: any) => (
+              <>
+                <View style={[styles.tilePhotoWrap, IS_WEB && hovered && styles.tilePhotoWrapHovered]}>
+                  {item.image ? (
+                    <Image source={item.image} style={styles.tilePhoto} resizeMode="cover" />
+                  ) : (
+                    <View style={styles.tilePhotoPlaceholder} />
+                  )}
+                </View>
+                <Text style={styles.tileLabel} numberOfLines={2}>{item.label}</Text>
+              </>
+            )}
           </Pressable>
         ))}
       </View>
@@ -206,8 +216,15 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: dark.textPrimary, textTransform: 'uppercase', letterSpacing: 0.4 },
-  seeAll: { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radii.sm },
+  seeAll: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
+    borderRadius: radii.sm,
+    transitionProperty: 'background-color',
+    transitionDuration: '150ms',
+  } as any,
   seeAllHovered: { backgroundColor: 'rgba(245,241,234,0.08)' },
+  seeAllPressed: { opacity: 0.7 } as any,
   seeAllText: { fontSize: 12, fontWeight: '600', color: dark.gold },
   tilesRow: {
     flexDirection: 'row',
@@ -219,8 +236,16 @@ const styles = StyleSheet.create({
   // Tarjetas rectangulares con foto arriba y etiqueta debajo, como en la
   // referencia (no avatares circulares) — misma proporción en todas las
   // secciones para que las filas queden parejas.
-  tile: { paddingHorizontal: 0 },
-  tileHovered: { transform: [{ translateY: -3 }] } as any,
+  tile: {
+    paddingHorizontal: 0,
+    transitionProperty: 'transform',
+    transitionDuration: '180ms',
+    transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
+  } as any,
+  tileHovered: { transform: [{ translateY: -4 }] } as any,
+  // Feedback de press independiente del hover: domina sobre el lift al
+  // soltar el botón del mouse para que se sienta que la tarjeta responde.
+  tilePressed: { transform: [{ scale: 0.97 }] } as any,
   tilePhotoWrap: {
     aspectRatio: 4 / 3,
     borderRadius: radii.lg,
@@ -231,6 +256,16 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
     transitionProperty: 'border-color, box-shadow',
     transitionDuration: '180ms',
+  } as any,
+  // Sombra real (offset + blur), no solo cambio de borde, para dar
+  // profundidad perceptible al pasar el mouse sobre la foto.
+  tilePhotoWrapHovered: {
+    borderColor: dark.gold,
+    shadowColor: dark.gold,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.25,
+    shadowRadius: 14,
+    elevation: 6,
   } as any,
   tilePhoto: { width: '100%', height: '100%' },
   tilePhotoPlaceholder: { width: '100%', height: '100%', backgroundColor: dark.surfaceAlt },

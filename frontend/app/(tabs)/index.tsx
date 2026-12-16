@@ -71,7 +71,12 @@ export default function HomeScreen() {
     return (
       <Pressable
         onPress={() => router.push(`/product/${item.id}`)}
-        style={({ hovered }: any) => [styles.card, IS_WEB && styles.cardWeb, IS_WEB && hovered && styles.cardHovered]}
+        style={({ hovered, pressed }: any) => [
+          styles.card,
+          IS_WEB && styles.cardWeb,
+          IS_WEB && hovered && styles.cardHovered,
+          IS_WEB && pressed && styles.cardPressed,
+        ]}
       >
         <View style={styles.imageWrap}>
           {item.image_url ? (
@@ -115,7 +120,12 @@ export default function HomeScreen() {
               {SORTS.map(({ key, label }) => (
                 <Pressable
                   key={key}
-                  style={({ hovered }: any) => [styles.sortChip, sortBy === key && styles.sortChipActive, hovered && sortBy !== key && styles.filterChipHovered]}
+                  style={({ hovered, pressed }: any) => [
+                    styles.sortChip,
+                    sortBy === key && styles.sortChipActive,
+                    hovered && sortBy !== key && styles.filterChipHovered,
+                    pressed && styles.chipPressed,
+                  ]}
                   onPress={() => setSortBy(key)}
                 >
                   <Text style={[styles.sortText, sortBy === key && styles.sortTextActive]}>{label}</Text>
@@ -126,18 +136,44 @@ export default function HomeScreen() {
         </View>
         <View style={styles.filterRow}>
           <View style={styles.filterChips}>
-            <Pressable style={({ hovered }: any) => [styles.filterChip, !category && styles.filterActive, IS_WEB && hovered && !!category && styles.filterChipHovered]} onPress={() => setCategory(null)}>
+            <Pressable
+              style={({ hovered, pressed }: any) => [
+                styles.filterChip,
+                !category && styles.filterActive,
+                IS_WEB && hovered && !!category && styles.filterChipHovered,
+                pressed && styles.chipPressed,
+              ]}
+              onPress={() => setCategory(null)}
+            >
               <Text style={[styles.filterText, !category && styles.filterTextActive]}>Todos</Text>
             </Pressable>
             {CATEGORIES.map((c) => (
-              <Pressable key={c} style={({ hovered }: any) => [styles.filterChip, category === c && styles.filterActive, IS_WEB && hovered && category !== c && styles.filterChipHovered]} onPress={() => setCategory(c)}>
+              <Pressable
+                key={c}
+                style={({ hovered, pressed }: any) => [
+                  styles.filterChip,
+                  category === c && styles.filterActive,
+                  IS_WEB && hovered && category !== c && styles.filterChipHovered,
+                  pressed && styles.chipPressed,
+                ]}
+                onPress={() => setCategory(c)}
+              >
                 <Text style={[styles.filterText, category === c && styles.filterTextActive]}>{c}</Text>
               </Pressable>
             ))}
           </View>
           <View style={styles.typeChips}>
             {TRANSACTIONS.map((t) => (
-              <Pressable key={t} style={({ hovered }: any) => [styles.typeChip, transactionType === t && styles.typeActive, IS_WEB && hovered && transactionType !== t && styles.filterChipHovered]} onPress={() => setTransactionType(transactionType === t ? null : t)}>
+              <Pressable
+                key={t}
+                style={({ hovered, pressed }: any) => [
+                  styles.typeChip,
+                  transactionType === t && styles.typeActive,
+                  IS_WEB && hovered && transactionType !== t && styles.filterChipHovered,
+                  pressed && styles.chipPressed,
+                ]}
+                onPress={() => setTransactionType(transactionType === t ? null : t)}
+              >
                 <Text style={[styles.typeText, transactionType === t && styles.typeTextActive]}>{t}</Text>
               </Pressable>
             ))}
@@ -181,8 +217,19 @@ const styles = StyleSheet.create({
   catalogCount: { fontSize: 12.5, color: dark.textMuted, marginTop: 2 },
   sortRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   sortLabel: { fontSize: 12, fontWeight: '600', color: dark.textMuted, marginRight: 2 },
-  sortChip: { borderWidth: 1, borderColor: dark.border, borderRadius: radii.full, paddingHorizontal: spacing.md, paddingVertical: 6 },
+  sortChip: {
+    borderWidth: 1,
+    borderColor: dark.border,
+    borderRadius: radii.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    transitionProperty: 'background-color, border-color, transform',
+    transitionDuration: '150ms',
+  } as any,
   sortChipActive: { backgroundColor: dark.goldSoft, borderColor: dark.gold },
+  // Press feedback compartido por todos los chips (filtro, tipo, orden) —
+  // mismo lenguaje táctil en todo el toolbar de catálogo.
+  chipPressed: { transform: [{ scale: 0.96 }] } as any,
   sortText: { fontSize: 12, fontWeight: '600', color: dark.textSecondary },
   sortTextActive: { color: dark.gold },
   filterRow: {
@@ -195,13 +242,31 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   filterChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  filterChip: { backgroundColor: 'transparent', borderWidth: 1, borderColor: dark.border, borderRadius: radii.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  filterChip: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: dark.border,
+    borderRadius: radii.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    transitionProperty: 'background-color, border-color, transform',
+    transitionDuration: '150ms',
+  } as any,
   filterChipHovered: { backgroundColor: 'rgba(255,255,255,0.06)' },
   filterActive: { backgroundColor: dark.surfaceAlt, borderColor: dark.surfaceAlt },
   filterText: { fontSize: 12, fontWeight: '600', color: dark.textSecondary, textTransform: 'capitalize' },
   filterTextActive: { color: dark.textPrimary },
   typeChips: { flexDirection: 'row', gap: spacing.sm },
-  typeChip: { backgroundColor: 'transparent', borderRadius: radii.full, paddingHorizontal: spacing.lg, paddingVertical: spacing.xs, borderWidth: 1, borderColor: dark.border },
+  typeChip: {
+    backgroundColor: 'transparent',
+    borderRadius: radii.full,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xs,
+    borderWidth: 1,
+    borderColor: dark.border,
+    transitionProperty: 'background-color, border-color, transform',
+    transitionDuration: '150ms',
+  } as any,
   typeActive: { backgroundColor: dark.goldSoft, borderColor: dark.gold },
   typeText: { fontSize: 12, fontWeight: '600', color: dark.textSecondary, textTransform: 'capitalize' },
   typeTextActive: { color: dark.gold },
@@ -216,6 +281,7 @@ const styles = StyleSheet.create({
     transitionTimingFunction: 'ease-out',
   } as any,
   cardHovered: { transform: [{ translateY: -3 }], borderColor: dark.gold, ...shadows.md },
+  cardPressed: { transform: [{ scale: 0.98 }] } as any,
   imageWrap: { position: 'relative' },
   image: { width: '100%', height: 140, backgroundColor: dark.surfaceAlt },
   imageWeb: { height: 150 },
