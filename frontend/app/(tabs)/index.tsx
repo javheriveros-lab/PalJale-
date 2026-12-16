@@ -99,14 +99,14 @@ export default function HomeScreen() {
           {item.image_url ? (
             <Image source={{ uri: item.image_url }} style={[styles.image, IS_WEB && styles.imageWeb]} />
           ) : (
-            <View style={[styles.image, IS_WEB && styles.imageWeb, styles.imagePlaceholder]}><Package size={22} color={colors.dark.textOnLightMuted} /></View>
+            <View style={[styles.image, IS_WEB && styles.imageWeb, styles.imagePlaceholder]}><Package size={22} color={colors.dark.textSecondary} /></View>
           )}
           <View style={styles.typePill}>
             <Text style={styles.typePillText}>{item.transaction_type} · {item.category}</Text>
           </View>
           {item.rating > 0 && (
             <View style={styles.ratingPill}>
-              <Star size={11} color={colors.dark.gold} fill={colors.dark.gold} />
+              <Star size={11} color={colors.dark.accent} fill={colors.dark.accent} />
               <Text style={styles.ratingText}>{item.rating.toFixed(1)}</Text>
             </View>
           )}
@@ -215,7 +215,7 @@ export default function HomeScreen() {
           </View>
         </View>
       </View>
-      {loading ? <ActivityIndicator style={styles.loader} color={colors.dark.textOnLight} /> : (
+      {loading ? <ActivityIndicator style={styles.loader} color={colors.dark.textPrimary} /> : (
         <FlatList
           data={sortedProducts}
           keyExtractor={(item) => item.id}
@@ -236,9 +236,9 @@ const dark = colors.dark;
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: dark.bg },
   // Barra de catálogo tipo Mercado Libre/Amazon: título + conteo real de
-  // resultados + orden, con los chips de filtro debajo — reemplaza los
-  // "5 pilares" (redundantes con CategoryTaxonomy, que ya cubre esa misma
-  // navegación por categoría de forma más visual).
+  // resultados + orden, con los chips de filtro debajo. El selector visual
+  // de categoría vive arriba (PillarsRow + CategoryTaxonomy); esta barra es
+  // el control fino (orden, tipo de transacción) sobre el grid completo.
   catalogSection: { paddingTop: spacing.sm },
   catalogHeaderRow: {
     flexDirection: 'row',
@@ -248,27 +248,25 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
   },
-  catalogTitle: { fontSize: 18, fontFamily: fonts.displayBold, color: dark.textOnLight, textTransform: 'uppercase', letterSpacing: 0.3 },
-  catalogCount: { fontSize: 12.5, color: dark.textOnLightMuted, marginTop: 2 },
+  catalogTitle: { fontSize: 18, fontFamily: fonts.displayBold, color: dark.textPrimary, textTransform: 'uppercase', letterSpacing: 0.3 },
+  catalogCount: { fontSize: 12.5, color: dark.textSecondary, marginTop: 2 },
   sortRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  sortLabel: { fontSize: 12, fontWeight: '600', color: dark.textOnLightMuted, marginRight: 2 },
+  sortLabel: { fontSize: 12, fontWeight: '600', color: dark.textSecondary, marginRight: 2 },
   sortChip: {
     borderWidth: 1,
-    borderColor: dark.borderOnLight,
+    borderColor: dark.border,
     borderRadius: radii.full,
     paddingHorizontal: spacing.md,
     paddingVertical: 6,
     transitionProperty: 'background-color, border-color, transform',
     transitionDuration: '150ms',
   } as any,
-  // Relleno oscuro (no el dorado translúcido de antes) para que el texto
-  // dorado del chip activo se lea bien sobre la arcilla clara.
-  sortChipActive: { backgroundColor: dark.surfaceAlt, borderColor: dark.gold },
+  sortChipActive: { backgroundColor: dark.surfaceAlt, borderColor: dark.accent },
   // Press feedback compartido por todos los chips (filtro, tipo, orden) —
   // mismo lenguaje táctil en todo el toolbar de catálogo.
   chipPressed: { transform: [{ scale: 0.96 }] } as any,
   sortText: { fontSize: 12, fontWeight: '600', color: dark.textSecondary },
-  sortTextActive: { color: dark.gold },
+  sortTextActive: { color: dark.accent },
   filterRow: {
     flexDirection: IS_WEB ? 'row' : 'column',
     alignItems: IS_WEB ? 'center' : 'flex-start',
@@ -282,7 +280,7 @@ const styles = StyleSheet.create({
   filterChip: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: dark.borderOnLight,
+    borderColor: dark.border,
     borderRadius: radii.full,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
@@ -291,7 +289,7 @@ const styles = StyleSheet.create({
   } as any,
   filterChipHovered: { backgroundColor: 'rgba(36,20,8,0.06)' },
   filterActive: { backgroundColor: dark.surfaceAlt, borderColor: dark.surfaceAlt },
-  filterText: { fontSize: 12, fontWeight: '600', color: dark.textOnLightMuted, textTransform: 'capitalize' },
+  filterText: { fontSize: 12, fontWeight: '600', color: dark.textSecondary, textTransform: 'capitalize' },
   filterTextActive: { color: dark.textPrimary },
   typeChips: { flexDirection: 'row', gap: spacing.sm },
   typeChip: {
@@ -300,42 +298,40 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xs,
     borderWidth: 1,
-    borderColor: dark.borderOnLight,
+    borderColor: dark.border,
     transitionProperty: 'background-color, border-color, transform',
     transitionDuration: '150ms',
   } as any,
-  // Relleno oscuro (no el dorado translúcido de antes) para que el texto
-  // dorado del chip activo se lea bien sobre la arcilla clara.
-  typeActive: { backgroundColor: dark.surfaceAlt, borderColor: dark.gold },
-  typeText: { fontSize: 12, fontWeight: '600', color: dark.textOnLightMuted, textTransform: 'capitalize' },
-  typeTextActive: { color: dark.gold },
+  typeActive: { backgroundColor: dark.surfaceAlt, borderColor: dark.accent },
+  typeText: { fontSize: 12, fontWeight: '600', color: dark.textSecondary, textTransform: 'capitalize' },
+  typeTextActive: { color: dark.accent },
   loader: { marginTop: 40 },
   list: { padding: spacing.lg, paddingBottom: 40 },
   row: { gap: spacing.md },
-  // Tarjeta blanca de verdad (no café oscuro) con borde cálido finito —
-  // el patrón de escaneo de Mercado Libre: foto, título negro, precio
-  // negro en negritas, el dorado queda solo como detalle (tira, borde al
-  // pasar el mouse, estrella de rating), nunca como color de texto chico.
-  card: { flex: 1, backgroundColor: dark.cardBg, borderRadius: radii.lg, marginBottom: spacing.md, overflow: 'hidden', borderWidth: 1, borderColor: dark.cardBorder },
-  cardAccent: { height: 3, width: '100%', backgroundColor: dark.gold },
+  // Tarjeta de grafito (un tono más clara que el lienzo) con foto, título
+  // y precio en texto casi blanco — el naranja de marca queda solo como
+  // detalle (tira, borde al pasar el mouse, estrella de rating), nunca
+  // como color de texto chico.
+  card: { flex: 1, backgroundColor: dark.surface, borderRadius: radii.lg, marginBottom: spacing.md, overflow: 'hidden', borderWidth: 1, borderColor: dark.border },
+  cardAccent: { height: 3, width: '100%', backgroundColor: dark.accent },
   cardWeb: {
     ...shadows.sm,
     transitionProperty: 'transform, box-shadow',
     transitionDuration: '160ms',
     transitionTimingFunction: 'ease-out',
   } as any,
-  cardHovered: { transform: [{ translateY: -3 }], borderColor: dark.gold, ...shadows.md },
+  cardHovered: { transform: [{ translateY: -3 }], borderColor: dark.accent, ...shadows.md },
   cardPressed: { transform: [{ scale: 0.98 }] } as any,
   imageWrap: { position: 'relative' },
-  image: { width: '100%', height: 140, backgroundColor: dark.placeholder },
+  image: { width: '100%', height: 140, backgroundColor: dark.surfaceAlt },
   imageWeb: { height: 150 },
   imagePlaceholder: { alignItems: 'center', justifyContent: 'center' },
   typePill: { position: 'absolute', top: spacing.sm, left: spacing.sm, backgroundColor: 'rgba(21,17,13,0.78)', borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: 3 },
-  typePillText: { fontSize: 10, fontWeight: '700', color: dark.gold, textTransform: 'uppercase', letterSpacing: 0.3 },
+  typePillText: { fontSize: 10, fontWeight: '700', color: dark.accent, textTransform: 'uppercase', letterSpacing: 0.3 },
   ratingPill: { position: 'absolute', top: spacing.sm, right: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(21,17,13,0.78)', borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: 3 },
   ratingText: { fontSize: 11, fontWeight: '700', color: dark.textPrimary },
   cardBody: { padding: spacing.md },
-  cardTitle: { fontSize: 14, fontWeight: '600', color: dark.textOnLight, lineHeight: 18 },
-  cardPrice: { fontSize: 18, fontFamily: fonts.displayBold, color: dark.textOnLight, marginTop: spacing.sm, fontVariant: ['tabular-nums'] },
-  empty: { textAlign: 'center', color: dark.textOnLightMuted, marginTop: 40 },
+  cardTitle: { fontSize: 14, fontWeight: '600', color: dark.textPrimary, lineHeight: 18 },
+  cardPrice: { fontSize: 18, fontFamily: fonts.displayBold, color: dark.textPrimary, marginTop: spacing.sm, fontVariant: ['tabular-nums'] },
+  empty: { textAlign: 'center', color: dark.textSecondary, marginTop: 40 },
 });

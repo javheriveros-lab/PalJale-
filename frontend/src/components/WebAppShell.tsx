@@ -49,7 +49,7 @@ export default function WebAppShell({ children }: { children: React.ReactNode })
             <Text style={styles.brandText}>Pal Jale</Text>
           </Pressable>
           <View style={[styles.navSearchBox, searchFocused && styles.navSearchBoxFocused]}>
-            <Search size={16} color={searchFocused ? colors.dark.gold : '#a8a29e'} />
+            <Search size={16} color={searchFocused ? colors.dark.accent : '#a8a29e'} />
             <TextInput
               ref={inputRef}
               style={styles.navSearchInput as any}
@@ -90,7 +90,7 @@ export default function WebAppShell({ children }: { children: React.ReactNode })
                   ]}
                   onPress={() => router.push(item.href as any)}
                 >
-                  <Icon size={17} color={active ? colors.dark.gold : '#a8a29e'} />
+                  <Icon size={17} color={active ? colors.dark.accent : '#a8a29e'} />
                   <Text style={[styles.linkText, active && styles.linkTextActive]}>{item.label}</Text>
                 </Pressable>
               );
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   navbar: {
     backgroundColor: colors.dark.surface,
     borderBottomWidth: 3,
-    borderBottomColor: colors.dark.gold,
+    borderBottomColor: colors.dark.accent,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
@@ -180,8 +180,8 @@ const styles = StyleSheet.create({
   // halo propio — quitar el foco sin sustituto rompe la navegación por
   // teclado.
   navSearchBoxFocused: {
-    borderColor: colors.dark.gold,
-    shadowColor: colors.dark.gold,
+    borderColor: colors.dark.accent,
+    shadowColor: colors.dark.accent,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.35,
     shadowRadius: 5,
@@ -192,14 +192,16 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: radii.sm,
-    backgroundColor: colors.dark.gold,
+    backgroundColor: colors.dark.accent,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: spacing.sm,
-    transitionProperty: 'background-color, transform',
+    transitionProperty: 'opacity, transform',
     transitionDuration: '150ms',
   } as any,
-  searchBtnHovered: { backgroundColor: colors.dark.goldDark },
+  // No oscurece a accentDark: el ícono es colors.dark.surface fijo y
+  // pierde contraste contra ese naranja más oscuro.
+  searchBtnHovered: { opacity: 0.85 },
   searchBtnPressed: { transform: [{ scale: 0.92 }] } as any,
   links: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginLeft: 'auto', paddingLeft: spacing.lg },
   link: {
@@ -213,7 +215,7 @@ const styles = StyleSheet.create({
     transitionProperty: 'background-color, border-color',
     transitionDuration: '150ms',
   } as any,
-  linkActive: { borderBottomColor: colors.dark.gold },
+  linkActive: { borderBottomColor: colors.dark.accent },
   linkHovered: { backgroundColor: 'rgba(255,255,255,0.06)' },
   linkPressed: { opacity: 0.7 } as any,
   linkText: { marginLeft: spacing.sm, fontSize: 14, fontWeight: '600', color: '#a8a29e' },
@@ -221,7 +223,7 @@ const styles = StyleSheet.create({
   loginBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.dark.gold,
+    backgroundColor: colors.dark.accent,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderRadius: radii.md,
@@ -230,7 +232,9 @@ const styles = StyleSheet.create({
     transitionDuration: '150ms',
     ...shadows.sm,
   } as any,
-  loginBtnHovered: { backgroundColor: colors.dark.goldDark },
+  // No oscurece a accentDark: el texto es colors.dark.surface fijo y
+  // pierde contraste contra ese naranja más oscuro.
+  loginBtnHovered: { transform: [{ translateY: -1 }] },
   loginBtnPressed: { transform: [{ scale: 0.97 }] } as any,
   loginBtnText: { marginLeft: spacing.sm, fontSize: 14, fontWeight: '700', color: colors.dark.surface },
   content: { flex: 1 },

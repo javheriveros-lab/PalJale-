@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     backgroundColor: dark.surface,
     borderRadius: radii.xl,
     borderWidth: 1,
-    borderColor: dark.goldDark,
+    borderColor: dark.accentDark,
     padding: spacing.xxl,
     flexDirection: IS_WEB ? 'row' : 'column',
     alignItems: IS_WEB ? 'center' : 'flex-start',
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: dark.gold,
+    backgroundColor: dark.accent,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
     borderRadius: radii.md,
@@ -68,7 +68,9 @@ const styles = StyleSheet.create({
     transitionDuration: '160ms',
     transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
   } as any,
-  ctaHovered: { backgroundColor: dark.goldDark },
+  // No oscurece a accentDark: el texto/ícono del CTA son dark.surface fijo
+  // y pierden contraste contra ese naranja más oscuro (ver PillarsRow).
+  ctaHovered: { transform: [{ translateY: -1 }] },
   ctaPressed: { transform: [{ scale: 0.97 }] } as any,
   ctaText: { fontSize: 14, fontWeight: '700', color: dark.surface },
 });

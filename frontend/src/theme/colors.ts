@@ -38,35 +38,29 @@ export const colors = {
   white: '#ffffff',
   overlay: 'rgba(28, 25, 23, 0.5)',
 
-  // Tema "marketplace de lujo" — por ahora solo para el catálogo/hero y
+  // Tema oscuro "carbón/grafito" — por ahora solo para el catálogo/hero y
   // el navbar web (pedido explícito por referencia visual), no reemplaza
   // la paleta clara de arriba que usan el resto de las pantallas.
   //
-  // `bg`/`cardBg` son el lienzo crema y las tarjetas blancas (pedido
-  // explícito: superficies bien definidas, no la arcilla de la iteración
-  // anterior). `surface`/`surfaceAlt` son el marrón oscuro profundo del
-  // header/hero/CTA — ahí vive el oro (`gold`) como texto, porque oro
-  // brillante sobre crema o blanco da ~2.6-2.7:1 (ilegible, ver cálculo en
-  // textOnLight) — por eso el oro es siempre un detalle (borde, ícono,
-  // relleno de botón, tira decorativa), nunca el color de un texto chico.
-  // `textOnLight*`/`borderOnLight`/`cardBorder` son los tokens para texto y
-  // bordes que caen sobre el lienzo claro o las tarjetas blancas.
+  // Vuelve a ser un lienzo oscuro (no el crema/blanco de la iteración
+  // anterior): `bg` es el fondo general y `surface`/`surfaceAlt` son un
+  // grafito un poco más claro para dar elevación a navbar/hero/tarjetas —
+  // por eso `textPrimary`/`textSecondary` (casi blanco) sirven para texto
+  // sobre CUALQUIERA de los dos, a diferencia del tema anterior que
+  // necesitaba un juego de tokens aparte para texto "sobre claro".
+  // `accent`/`accentDark` son el mismo naranja de marca ya definido arriba
+  // en `accent`/`primary` (no un color nuevo inventado) — se repite aquí
+  // para no acoplar este tema oscuro a la paleta clara de arriba.
   dark: {
-    bg: '#FAF8F5',
-    cardBg: '#FFFFFF',
-    placeholder: '#EDE4D8',
-    surface: '#231710',
-    surfaceAlt: '#3A261B',
-    border: 'rgba(245,241,234,0.1)',
-    borderOnLight: 'rgba(35,23,16,0.14)',
-    cardBorder: 'rgba(35,23,16,0.08)',
-    textPrimary: '#FAF8F5',
-    textSecondary: 'rgba(250,248,245,0.72)',
-    textMuted: 'rgba(250,248,245,0.48)',
-    textOnLight: '#1A1614',
-    textOnLightMuted: 'rgba(26,22,20,0.62)',
-    gold: '#D4AF37',
-    goldDark: '#C6973F',
-    goldSoft: 'rgba(212,175,55,0.14)',
+    bg: '#14161A',
+    surface: '#1C1F24',
+    surfaceAlt: '#262A30',
+    border: 'rgba(255,255,255,0.08)',
+    textPrimary: '#F5F6F7',
+    textSecondary: 'rgba(245,246,247,0.7)',
+    textMuted: 'rgba(245,246,247,0.46)',
+    accent: '#F37820',
+    accentDark: '#C2410C',
+    accentSoft: 'rgba(243,120,32,0.14)',
   },
 } as const;

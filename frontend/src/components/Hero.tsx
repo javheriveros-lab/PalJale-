@@ -54,10 +54,10 @@ export default function Hero({ onExplore, onSecondary }: Props) {
         {IS_WEB && <View style={driftLayerWeb} pointerEvents="none" />}
         <View style={[styles.heroContent, isDesktop && styles.heroContentDesktop]}>
           <Text style={[styles.heroTitle, isDesktop && styles.heroTitleDesktop]}>
-            Construyendo con{'\n'}precisión y respaldo
+            Construyendo{'\n'}el futuro
           </Text>
           <Text style={styles.heroSubtitle}>
-            Renta y compra maquinaria, herramientas y materiales con proveedores verificados.
+            La plataforma para renta, compra y contratación de maquinaria, herramientas, materiales y personal verificado.
           </Text>
           <View style={styles.ctaRow}>
             {onExplore && (
@@ -88,7 +88,7 @@ export default function Hero({ onExplore, onSecondary }: Props) {
           <View style={styles.trustRow}>
             {TRUST_ITEMS.map(({ icon: Icon, label }) => (
               <View key={label} style={styles.trustItem}>
-                <Icon size={14} color={dark.gold} />
+                <Icon size={14} color={dark.accent} />
                 <Text style={styles.trustText}>{label}</Text>
               </View>
             ))}
@@ -124,7 +124,7 @@ const driftLayerWeb = {
   right: 0,
   bottom: 0,
   backgroundImage:
-    'radial-gradient(circle at 15% 25%, rgba(217,167,44,0.30), transparent 45%),' +
+    'radial-gradient(circle at 15% 25%, rgba(243,120,32,0.30), transparent 45%),' +
     'linear-gradient(rgba(245,241,234,0.07) 1px, transparent 1px),' +
     'linear-gradient(90deg, rgba(245,241,234,0.07) 1px, transparent 1px)',
   backgroundSize: 'auto, 40px 40px, 40px 40px',
@@ -157,13 +157,13 @@ const styles = StyleSheet.create({
   },
   ctaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.xl },
   ctaPrimary: {
-    backgroundColor: dark.gold,
+    backgroundColor: dark.accent,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
     borderRadius: 6,
     // Resplandor cálido permanente (no solo al hover) para que el CTA se
     // sienta "iluminado" incluso en una vista estática de la página.
-    shadowColor: dark.gold,
+    shadowColor: dark.accent,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.4,
     shadowRadius: 22,
@@ -172,7 +172,10 @@ const styles = StyleSheet.create({
     transitionDuration: '160ms',
     transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
   } as any,
-  ctaPrimaryHovered: { backgroundColor: dark.goldDark, transform: [{ translateY: -1 }] },
+  // No oscurece a accentDark en hover: el texto del botón es dark.surface
+  // (casi negro) fijo, y accentDark pierde el contraste de 4.5:1 contra un
+  // texto tan oscuro — el lift + sombra ya dan la señal de hover.
+  ctaPrimaryHovered: { transform: [{ translateY: -1 }] },
   // Feedback en el instante del press, no solo en hover — confirma que la
   // interfaz "escuchó" el clic antes de que se resuelva la acción.
   ctaPressed: { transform: [{ scale: 0.97 }] } as any,

@@ -26,7 +26,7 @@ export default function Highlights() {
         {ITEMS.map(({ icon: Icon, title, caption }) => (
           <View key={title} style={styles.card}>
             <View style={styles.iconBadge}>
-              <Icon size={20} color={dark.gold} />
+              <Icon size={20} color={dark.accent} />
             </View>
             <Text style={styles.title}>{title}</Text>
             <Text style={styles.caption}>{caption}</Text>
@@ -39,15 +39,15 @@ export default function Highlights() {
 
 const styles = StyleSheet.create({
   container: { paddingTop: spacing.xl, marginBottom: spacing.xxl },
-  heading: { fontSize: 15, fontWeight: '700', color: dark.textOnLight, textTransform: 'uppercase', letterSpacing: 0.4, paddingHorizontal: spacing.lg, marginBottom: spacing.md },
+  heading: { fontSize: 15, fontWeight: '700', color: dark.textPrimary, textTransform: 'uppercase', letterSpacing: 0.4, paddingHorizontal: spacing.lg, marginBottom: spacing.md },
   row: { flexDirection: IS_WEB ? 'row' : 'column', flexWrap: 'wrap', gap: spacing.md, paddingHorizontal: spacing.lg },
   card: {
     flexGrow: 1,
     flexBasis: IS_WEB ? 220 : undefined,
-    backgroundColor: dark.cardBg,
+    backgroundColor: dark.surface,
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: dark.cardBorder,
+    borderColor: dark.border,
     padding: spacing.lg,
     ...shadows.sm,
   },
@@ -55,11 +55,11 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radii.md,
-    backgroundColor: dark.goldSoft,
+    backgroundColor: dark.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.md,
   },
-  title: { fontSize: 14, fontWeight: '700', color: dark.textOnLight },
-  caption: { fontSize: 12.5, color: dark.textOnLightMuted, marginTop: spacing.xs, lineHeight: 18 },
+  title: { fontSize: 14, fontWeight: '700', color: dark.textPrimary },
+  caption: { fontSize: 12.5, color: dark.textSecondary, marginTop: spacing.xs, lineHeight: 18 },
 });

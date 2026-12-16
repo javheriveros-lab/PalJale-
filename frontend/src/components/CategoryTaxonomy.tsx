@@ -219,13 +219,10 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  sectionAccent: { width: 4, height: 18, borderRadius: 2, backgroundColor: dark.gold },
-  // El título cae directo sobre el lienzo de arcilla (sin tarjeta oscura
-  // debajo), así que usa el texto oscuro, no el crema de las superficies.
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: dark.textOnLight, textTransform: 'uppercase', letterSpacing: 0.4 },
-  // Píldora oscura (no texto suelto) para que el oro de "Ver todo" se lea
-  // con el mismo contraste alto que tenía sobre el fondo negro anterior —
-  // oro directo sobre la arcilla clara no pasa 4.5:1.
+  sectionAccent: { width: 4, height: 18, borderRadius: 2, backgroundColor: dark.accent },
+  sectionTitle: { fontSize: 15, fontWeight: '700', color: dark.textPrimary, textTransform: 'uppercase', letterSpacing: 0.4 },
+  // Píldora un tono más clara que el lienzo (no texto suelto) para que
+  // "Ver todo" se lea como un botón, no como un link perdido en el fondo.
   seeAll: {
     backgroundColor: dark.surface,
     paddingHorizontal: spacing.sm,
@@ -236,7 +233,7 @@ const styles = StyleSheet.create({
   } as any,
   seeAllHovered: { backgroundColor: dark.surfaceAlt },
   seeAllPressed: { opacity: 0.7 } as any,
-  seeAllText: { fontSize: 12, fontWeight: '600', color: dark.gold },
+  seeAllText: { fontSize: 12, fontWeight: '600', color: dark.accent },
   tilesRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -263,7 +260,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: dark.surfaceAlt,
     borderWidth: 1,
-    borderColor: dark.borderOnLight,
+    borderColor: dark.border,
     marginBottom: spacing.sm,
     transitionProperty: 'border-color, box-shadow',
     transitionDuration: '180ms',
@@ -271,8 +268,8 @@ const styles = StyleSheet.create({
   // Sombra real (offset + blur), no solo cambio de borde, para dar
   // profundidad perceptible al pasar el mouse sobre la foto.
   tilePhotoWrapHovered: {
-    borderColor: dark.gold,
-    shadowColor: dark.gold,
+    borderColor: dark.accent,
+    shadowColor: dark.accent,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.25,
     shadowRadius: 14,
@@ -280,5 +277,5 @@ const styles = StyleSheet.create({
   } as any,
   tilePhoto: { width: '100%', height: '100%' },
   tilePhotoPlaceholder: { width: '100%', height: '100%', backgroundColor: dark.surfaceAlt },
-  tileLabel: { fontSize: 12.5, fontWeight: '600', color: dark.textOnLightMuted, textAlign: 'center', lineHeight: 16, paddingHorizontal: spacing.xs },
+  tileLabel: { fontSize: 12.5, fontWeight: '600', color: dark.textSecondary, textAlign: 'center', lineHeight: 16, paddingHorizontal: spacing.xs },
 });

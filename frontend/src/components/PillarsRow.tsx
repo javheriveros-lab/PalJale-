@@ -64,7 +64,7 @@ export default function PillarsRow({ selected, onSelectCategory }: Props) {
 
 const styles = StyleSheet.create({
   container: { paddingTop: spacing.xl, marginBottom: spacing.xxl },
-  heading: { fontSize: 15, fontWeight: '700', color: dark.textOnLight, textTransform: 'uppercase', letterSpacing: 0.4, paddingHorizontal: spacing.lg, marginBottom: spacing.md },
+  heading: { fontSize: 15, fontWeight: '700', color: dark.textPrimary, textTransform: 'uppercase', letterSpacing: 0.4, paddingHorizontal: spacing.lg, marginBottom: spacing.md },
   row: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.lg, gap: spacing.md },
   tile: {
     transitionProperty: 'transform',
@@ -72,21 +72,25 @@ const styles = StyleSheet.create({
     transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
   } as any,
   tilePressed: { transform: [{ scale: 0.97 }] } as any,
-  // Misma tarjeta blanca + mismo radio + misma proporción de foto en los
-  // 4 pilares: nada de columnas o alturas distintas entre uno y otro.
+  // Misma tarjeta de grafito + mismo radio + misma proporción de foto en
+  // los 4 pilares: nada de columnas o alturas distintas entre uno y otro.
   card: {
-    backgroundColor: dark.cardBg,
+    backgroundColor: dark.surface,
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: dark.cardBorder,
+    borderColor: dark.border,
     overflow: 'hidden',
     ...shadows.sm,
     transitionProperty: 'border-color, box-shadow',
     transitionDuration: '160ms',
   } as any,
-  cardHovered: { borderColor: dark.gold, ...shadows.md },
-  cardActive: { borderColor: dark.gold, borderWidth: 2 },
+  cardHovered: { borderColor: dark.accent, ...shadows.md },
+  cardActive: { borderColor: dark.accent, borderWidth: 2 },
   photo: { width: '100%', aspectRatio: 4 / 3 },
-  label: { fontSize: 13, fontWeight: '700', color: dark.textOnLight, textAlign: 'center', paddingVertical: spacing.sm },
-  labelActive: { color: dark.goldDark },
+  label: { fontSize: 13, fontWeight: '700', color: dark.textPrimary, textAlign: 'center', paddingVertical: spacing.sm },
+  // dark.accent (no accentDark): accentDark es un naranja pensado para
+  // texto sobre superficies claras — sobre la tarjeta de grafito oscura
+  // de aquí no llega a 4.5:1, así que el estado activo usa el naranja
+  // brillante, igual que el resto de los "activos" del tema oscuro.
+  labelActive: { color: dark.accent },
 });
