@@ -54,12 +54,17 @@
    Do instead: reuse this exact pattern for any new hoverable element instead of reaching for a new library; combine with web-only `transitionProperty`/`transitionDuration` style keys (cast `as any`, RN's StyleSheet types don't know them) for a smooth, not-instant hover.
 
 ## Design Tooling Guardrails
-1. **[2026-10-19] `design-taste-frontend` (tasteskill) assumes a Next.js/Tailwind v4/Motion/GSAP/shadcn stack**
-   This repo is Expo/React Native (+ react-native-web), styled with hand-rolled `StyleSheet` tokens, no Tailwind/Next/Motion/GSAP/shadcn installed and no plan to add them.
-   Do instead: when this skill is invoked here, apply only its content-level judgment (anti-slop copy rules, card/hierarchy/trust-signal patterns, AI-tell bans) translated into the existing RN/StyleSheet/token architecture — never install or suggest its Next.js/Tailwind/Motion/GSAP stack into this project.
+1. **[2026-12-16] Design-oriented skills (`design-taste-frontend`, `apple-design`, etc.) default to assuming a web/CSS/Tailwind/Motion(Framer)/shadcn stack**
+   This repo is Expo/React Native (+ react-native-web), styled with hand-rolled `StyleSheet` tokens — no Tailwind/Next.js/Motion/GSAP/shadcn installed and no plan to add them. `apple-design`'s guidance (springs, `backdrop-filter`, CSS gradients, `transform-origin`) is written in those terms too.
+   Do instead: take only the content-level judgment from these skills (hierarchy, spacing, contrast, restraint, hover/press feedback, translucency-as-hierarchy) and re-express it with what's actually available here: `Pressable`'s `style={({hovered}) => ...}` for hover, `Animated`/`useRef` for motion, plain `StyleSheet` radii/shadow tokens from `src/theme`, and `expo-linear-gradient`'s `<LinearGradient>` (already added, SDK 57-compatible) for gradient overlays instead of CSS `background`/`backdrop-filter`. Never install or suggest the literal web tooling a prompt's jargon implies.
 2. **[2026-10-19] The `impeccable` CLI (`scripts/impeccable detect`/`context`) works even when "impeccable" isn't in a turn's Skill-tool listing**
    It's a standalone binary at a fixed path, not gated by which skills a given message exposes.
    Do instead: if `impeccable` is unavailable via the Skill tool this turn, still shell out to `"<skill-base-dir>/scripts/impeccable" detect --json <files>` directly for a mechanical UI-slop scan.
+
+## Claude Code Harness Gotchas
+1. **[2026-12-16] A pasted image/screenshot is saved to disk even after the conversation is summarized**
+   After a context compaction, an earlier pasted image's bytes are no longer inline, but the file isn't gone — Claude Code already wrote it to this session's temp folder before compaction happened.
+   Do instead: `find "/c/Users/<user>/AppData/Local/Temp/claude/<hash>/<session-id>/images" -iname "*.png"` (session id is given in the environment block / scratchpad path) to recover and `Read` a pasted image described in a pre-compaction summary, instead of asking the user to re-paste it.
 
 ## User Directives
 1. **[2026-10-09] Stripe/payments backend changes need explicit push approval every time**

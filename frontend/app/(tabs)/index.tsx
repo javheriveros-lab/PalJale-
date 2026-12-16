@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet, FlatList, Image, ActivityIndicator, Alert, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -6,6 +6,7 @@ import { apiClient } from '../../src/api/client';
 import { Product, Category, TransactionType } from '../../src/types/models';
 import { Search, SlidersHorizontal, Package, Star } from 'lucide-react-native';
 import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
+import Hero from '../../src/components/Hero';
 
 const CATEGORIES: Category[] = ['maquinaria', 'herramientas', 'materiales', 'personal'];
 const TRANSACTIONS: TransactionType[] = ['venta', 'renta'];
@@ -28,6 +29,7 @@ export default function HomeScreen() {
   const [q, setQ] = useState('');
   const [category, setCategory] = useState<Category | null>(null);
   const [transactionType, setTransactionType] = useState<TransactionType | null>(null);
+  const searchInputRef = useRef<TextInput>(null);
 
   const numColumns = IS_WEB ? Math.max(2, Math.min(6, Math.floor(width / CARD_MIN_WIDTH))) : 1;
 
@@ -81,14 +83,17 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {!IS_WEB && (
-        <View style={styles.header}>
-          <Text style={styles.title}>Catálogo</Text>
-        </View>
-      )}
+      <Hero onExplore={() => searchInputRef.current?.focus()} />
       <View style={styles.searchBox}>
         <Search size={18} color={colors.textMuted} />
-        <TextInput style={styles.searchInput} placeholder="Buscar equipos..." placeholderTextColor={colors.textPlaceholder} value={q} onChangeText={setQ} />
+        <TextInput
+          ref={searchInputRef}
+          style={styles.searchInput}
+          placeholder="Buscar equipos..."
+          placeholderTextColor={colors.textPlaceholder}
+          value={q}
+          onChangeText={setQ}
+        />
       </View>
       <View style={styles.filterRow}>
         <SlidersHorizontal size={16} color={colors.textMuted} />
@@ -126,11 +131,21 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  header: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, backgroundColor: colors.card },
-  title: { fontSize: 20, fontWeight: '800', color: colors.textPrimary },
-  searchBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, marginHorizontal: spacing.lg, marginTop: spacing.md, borderRadius: radii.md, paddingHorizontal: spacing.lg, borderWidth: 1, borderColor: colors.border, ...shadows.sm },
-  searchInput: { flex: 1, paddingVertical: 12, marginLeft: spacing.md, fontSize: 15, color: colors.textPrimary },
-  filterRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, paddingHorizontal: spacing.md, paddingVertical: spacing.md, marginTop: spacing.sm, marginHorizontal: spacing.lg, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border },
+  // La barra de búsqueda se superpone al borde inferior del hero (tarjeta
+  // "flotante" en vez de pegada abajo) — misma técnica que usan las apps de
+  // Apple para dar sensación de capas sin recurrir a más color o bordes.
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    marginHorizontal: spacing.lg,
+    marginTop: -spacing.xxl,
+    borderRadius: radii.lg,
+    paddingHorizontal: spacing.lg,
+    ...shadows.lg,
+  },
+  searchInput: { flex: 1, paddingVertical: 14, marginLeft: spacing.md, fontSize: 15, color: colors.textPrimary },
+  filterRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, marginTop: spacing.xs },
   filterChip: { backgroundColor: colors.cardMuted, borderRadius: radii.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, marginLeft: spacing.sm },
   filterChipHovered: { backgroundColor: colors.border },
   filterActive: { backgroundColor: colors.primary },
@@ -144,7 +159,7 @@ const styles = StyleSheet.create({
   loader: { marginTop: 40 },
   list: { padding: spacing.lg, paddingBottom: 40 },
   row: { gap: spacing.md },
-  card: { flex: 1, flexDirection: 'row', backgroundColor: colors.card, borderRadius: radii.md, marginBottom: spacing.md, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
+  card: { flex: 1, flexDirection: 'row', backgroundColor: colors.card, borderRadius: radii.lg, marginBottom: spacing.md, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
   cardWeb: {
     flexDirection: 'column',
     ...shadows.sm,
