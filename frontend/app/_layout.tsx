@@ -7,6 +7,7 @@ import { useFonts, Oswald_600SemiBold, Oswald_700Bold } from '@expo-google-fonts
 import StripeRootProvider from '../src/components/StripeRootProvider';
 import ErrorBoundary from '../src/components/ErrorBoundary';
 import { AuthProvider } from '../src/contexts/AuthContext';
+import { SearchProvider } from '../src/contexts/SearchContext';
 import { usePushNotifications } from '../src/hooks/usePushNotifications';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -35,8 +36,10 @@ export default function RootLayout() {
       <ErrorBoundary>
         <StripeRootProvider>
           <AuthProvider>
-            <PushNotificationRegister />
-            <Slot />
+            <SearchProvider>
+              <PushNotificationRegister />
+              <Slot />
+            </SearchProvider>
           </AuthProvider>
         </StripeRootProvider>
       </ErrorBoundary>

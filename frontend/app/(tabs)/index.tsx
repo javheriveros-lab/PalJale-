@@ -1,11 +1,12 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet, FlatList, Image, ActivityIndicator, Alert, Platform, useWindowDimensions } from 'react-native';
+import React, { useEffect, useState, useCallback } from 'react';
+import { View, Text, Pressable, StyleSheet, FlatList, Image, ActivityIndicator, Alert, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { apiClient } from '../../src/api/client';
 import { Product, Category, TransactionType } from '../../src/types/models';
-import { Search, Package, Star, Truck, Wrench, HardHat, LayoutGrid } from 'lucide-react-native';
+import { Package, Star, Truck, Wrench, HardHat, LayoutGrid } from 'lucide-react-native';
 import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
+import { useSearch } from '../../src/contexts/SearchContext';
 import Hero from '../../src/components/Hero';
 import CategoryTaxonomy from '../../src/components/CategoryTaxonomy';
 
@@ -38,10 +39,9 @@ export default function HomeScreen() {
   const { width } = useWindowDimensions();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
-  const [q, setQ] = useState('');
+  const { q, inputRef } = useSearch();
   const [category, setCategory] = useState<Category | null>(null);
   const [transactionType, setTransactionType] = useState<TransactionType | null>(null);
-  const searchInputRef = useRef<TextInput>(null);
 
   const numColumns = IS_WEB ? Math.max(2, Math.min(6, Math.floor(width / CARD_MIN_WIDTH))) : 1;
 
@@ -96,18 +96,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Hero onExplore={() => searchInputRef.current?.focus()} onSecondary={() => router.push('/map')} />
-      <View style={[styles.searchBox, IS_WEB && stickySearchWeb]}>
-        <Search size={18} color={colors.textMuted} />
-        <TextInput
-          ref={searchInputRef}
-          style={styles.searchInput}
-          placeholder="Buscar equipos..."
-          placeholderTextColor={colors.textPlaceholder}
-          value={q}
-          onChangeText={setQ}
-        />
-      </View>
+      <Hero onExplore={() => inputRef.current?.focus()} onSecondary={() => router.push('/map')} />
       <View style={styles.pillarsRow}>
         {PILLARS.map(({ key, label, icon: Icon }) => {
           const active = category === key;
@@ -163,27 +152,8 @@ export default function HomeScreen() {
 
 const dark = colors.dark;
 
-// "position: sticky" es CSS puro que el tipado de ViewStyle no conoce —
-// mantiene la barra de búsqueda visible al hacer scroll, pegada justo
-// debajo del navbar (que ya no forma parte del área que hace scroll).
-const stickySearchWeb = { position: 'sticky', top: 0 } as any;
-
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: dark.bg },
-  // Tarjeta blanca "flotante" superpuesta al borde inferior del hero —
-  // el único elemento claro en una página oscura, como en la referencia.
-  searchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.white,
-    marginHorizontal: spacing.lg,
-    marginTop: -22,
-    borderRadius: radii.lg,
-    paddingHorizontal: spacing.lg,
-    ...shadows.lg,
-    zIndex: 20,
-  },
-  searchInput: { flex: 1, paddingVertical: 14, marginLeft: spacing.md, fontSize: 15, color: colors.textPrimary },
   // Los 5 "pilares" — organización tipo Mercado Libre: un cuadro grande y
   // clicleable por categoría real, más "Todo el catálogo" para quitar el
   // filtro, en vez de los chips chicos de antes como única forma de filtrar.

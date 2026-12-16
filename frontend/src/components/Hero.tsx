@@ -3,9 +3,12 @@ import { View, Text, StyleSheet, ImageBackground, Pressable, Platform, useWindow
 import { LinearGradient } from 'expo-linear-gradient';
 import { ShieldCheck, Clock, Truck } from 'lucide-react-native';
 import { colors, spacing, fonts } from '../theme';
+import { ensureWebKeyframes } from '../lib/webKeyframes';
 
 const IS_WEB = Platform.OS === 'web';
 const dark = colors.dark;
+
+ensureWebKeyframes();
 
 // Dos recortes de la misma foto ("art direction", no solo redimensionado):
 // el panorámico deja ver la grúa y el atardecer a la derecha mientras el
@@ -48,6 +51,7 @@ export default function Hero({ onExplore, onSecondary }: Props) {
           end={isDesktop ? { x: 1, y: 0 } : { x: 0, y: 1 }}
           style={StyleSheet.absoluteFill}
         />
+        {IS_WEB && <View style={driftLayerWeb} pointerEvents="none" />}
         <View style={[styles.heroContent, isDesktop && styles.heroContentDesktop]}>
           <Text style={styles.eyebrow}>PLATAFORMA INDUSTRIAL B2B</Text>
           <Text style={[styles.heroTitle, isDesktop && styles.heroTitleDesktop]}>
@@ -97,6 +101,25 @@ const fullBleedWeb = {
   marginRight: 'calc(50% - 50vw)',
 } as any;
 
+// Capa de "fondo con movimiento": un retículo diagonal tipo plano técnico
+// que se desplaza lentamente (CSS puro, sin Three.js — más liviano y
+// respeta prefers-reduced-motion vía @media en ensureWebKeyframes). Es la
+// identidad "industrial" de la marca, no una foto, así que vive encima del
+// degradado con opacidad muy baja para no competir con el texto.
+const driftLayerWeb = {
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  backgroundImage:
+    'repeating-linear-gradient(45deg, rgba(217,167,44,0.10) 0px, rgba(217,167,44,0.10) 1px, transparent 1px, transparent 28px)',
+  animationName: 'palJaleDrift',
+  animationDuration: '36s',
+  animationTimingFunction: 'linear',
+  animationIterationCount: 'infinite',
+} as any;
+
 const styles = StyleSheet.create({
   hero: { width: '100%', justifyContent: 'center', backgroundColor: dark.bg },
   heroDesktopCap: { maxHeight: 600 },
@@ -132,8 +155,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
     borderRadius: 6,
-  },
-  ctaPrimaryHovered: { backgroundColor: dark.goldDark },
+    transitionProperty: 'background-color, transform',
+    transitionDuration: '180ms',
+    transitionTimingFunction: 'ease-out',
+  } as any,
+  ctaPrimaryHovered: { backgroundColor: dark.goldDark, transform: [{ translateY: -1 }] },
   ctaPrimaryText: { color: dark.bg, fontWeight: '700', fontSize: 14 },
   ctaSecondary: {
     borderWidth: 1,
@@ -141,8 +167,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
     borderRadius: 6,
-  },
-  ctaSecondaryHovered: { backgroundColor: 'rgba(255,255,255,0.08)', borderColor: dark.textPrimary },
+    transitionProperty: 'background-color, border-color, transform',
+    transitionDuration: '180ms',
+    transitionTimingFunction: 'ease-out',
+  } as any,
+  ctaSecondaryHovered: { backgroundColor: 'rgba(255,255,255,0.08)', borderColor: dark.textPrimary, transform: [{ translateY: -1 }] },
   ctaSecondaryText: { color: dark.textPrimary, fontWeight: '600', fontSize: 14 },
   trustRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg, marginTop: spacing.xxl },
   trustItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },

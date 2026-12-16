@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, TextInput, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useRouter, usePathname } from 'expo-router';
-import { Home, MapPin, ClipboardList, User, ShoppingCart, LogIn } from 'lucide-react-native';
+import { Home, MapPin, ClipboardList, User, ShoppingCart, LogIn, Search } from 'lucide-react-native';
 import { colors, spacing, radii, shadows, fonts } from '../theme';
 import { useAuth } from '../contexts/AuthContext';
+import { useSearch } from '../contexts/SearchContext';
 import Logo from './ui/Logo';
 
 const PUBLIC_NAV_ITEMS = [
@@ -21,6 +22,12 @@ export default function WebAppShell({ children }: { children: React.ReactNode })
   const router = useRouter();
   const pathname = usePathname();
   const { user } = useAuth();
+  const { q, setQ, inputRef } = useSearch();
+  const isHome = pathname === '/' || pathname === '/index' || pathname === '/(tabs)';
+
+  function submitSearch() {
+    if (!isHome) router.push('/');
+  }
 
   // Catálogo y Mapa son navegación pública; Carrito/Órdenes/Perfil solo
   // tienen sentido con sesión, así que a un visitante sin cuenta se le
@@ -36,6 +43,19 @@ export default function WebAppShell({ children }: { children: React.ReactNode })
             <Logo variant="mark" size={32} />
             <Text style={styles.brandText}>Pal Jale</Text>
           </Pressable>
+          <View style={styles.navSearchBox}>
+            <Search size={16} color="#a8a29e" />
+            <TextInput
+              ref={inputRef}
+              style={styles.navSearchInput as any}
+              placeholder="Buscar equipos..."
+              placeholderTextColor="#78716c"
+              value={q}
+              onChangeText={setQ}
+              onSubmitEditing={submitSearch}
+              returnKeyType="search"
+            />
+          </View>
           <View style={styles.links}>
             {navItems.map((item) => {
               const active = (item.match as readonly string[]).includes(pathname);
@@ -78,16 +98,32 @@ const styles = StyleSheet.create({
   navInner: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     maxWidth: 1120,
     width: '100%',
     alignSelf: 'center',
     paddingHorizontal: spacing.xxl,
     paddingVertical: spacing.md,
   },
-  brand: { flexDirection: 'row', alignItems: 'center' },
+  brand: { flexDirection: 'row', alignItems: 'center', marginRight: spacing.xxl },
   brandText: { marginLeft: spacing.sm, fontSize: 19, fontFamily: fonts.displayBold, letterSpacing: 0.5, color: colors.white, textTransform: 'uppercase' },
-  links: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  // Buscador pegado a la derecha del logo (pedido explícito del usuario, en
+  // vez de la caja blanca flotante que había debajo del hero) — crece hasta
+  // un tope para no chocar con los links, que quedan fijos a la derecha.
+  navSearchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexGrow: 1,
+    flexShrink: 1,
+    maxWidth: 360,
+    backgroundColor: 'rgba(245,241,234,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(245,241,234,0.14)',
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    height: 38,
+  },
+  navSearchInput: { flex: 1, marginLeft: spacing.sm, fontSize: 14, color: colors.white, outlineStyle: 'none' } as any,
+  links: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginLeft: 'auto', paddingLeft: spacing.lg },
   link: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radii.sm, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   linkActive: { borderBottomColor: colors.dark.gold },
   linkHovered: { backgroundColor: 'rgba(255,255,255,0.06)' },

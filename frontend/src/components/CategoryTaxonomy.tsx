@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, Image, Pressable, StyleSheet, Platform } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, Image, Pressable, StyleSheet, Platform, Animated, useWindowDimensions } from 'react-native';
 import { colors, spacing, radii } from '../theme';
 import { Category } from '../types/models';
 
@@ -7,7 +7,7 @@ const IS_WEB = Platform.OS === 'web';
 const dark = colors.dark;
 
 type Tile = { label: string; slug: string; image?: any };
-type Section = { title: string; category: Category; items: Tile[] };
+type Section = { title: string; category: Category; desktopColumns: number; items: Tile[] };
 
 // Fotos reales de catálogo (no genéricas de IA) para cada subcategoría.
 // "Trabajos en Alturas" queda sin foto hasta que el usuario la mande: no se
@@ -44,13 +44,16 @@ const img = {
   personalTrabajosAlturas: require('../../assets/images/categories/personal-trabajos-alturas.jpg'),
 };
 
-// Taxonomía replicada de la referencia del usuario. Las subcategorías no
+// Taxonomía y orden replicados tal cual de la referencia del usuario:
+// mismas 4 secciones, mismo número de columnas por fila (4 / 3 / 4 / 5) para
+// que el acomodo de cuadros coincida con su imagen. Las subcategorías no
 // existen como campo filtrable en el backend, así que cada casilla filtra
 // por su categoría real (padre) en vez de simular un filtro que no existe.
 const TAXONOMY: Section[] = [
   {
     title: 'Compra o Renta Maquinaria',
     category: 'maquinaria',
+    desktopColumns: 4,
     items: [
       { label: 'Camiones', slug: 'camiones', image: img.maquinariaCamiones },
       { label: 'Excavadoras y más', slug: 'excavadoras', image: img.maquinariaExcavadoras },
@@ -64,6 +67,7 @@ const TAXONOMY: Section[] = [
   {
     title: 'Compra o Renta Herramientas',
     category: 'herramientas',
+    desktopColumns: 3,
     items: [
       { label: 'Demolición', slug: 'demolicion', image: img.herramientasDemolicion },
       { label: 'Equipo de seguridad', slug: 'equipo-seguridad', image: img.herramientasEquipoSeguridad },
@@ -75,6 +79,7 @@ const TAXONOMY: Section[] = [
   {
     title: 'Materiales de construcción',
     category: 'materiales',
+    desktopColumns: 4,
     items: [
       { label: 'Paneles y Tablarroca', slug: 'paneles-tablarroca', image: img.materialesPaneles },
       { label: 'Tubos y conexiones', slug: 'tubos-conexiones', image: img.materialesTubos },
@@ -88,6 +93,7 @@ const TAXONOMY: Section[] = [
   {
     title: 'Personal de construcción',
     category: 'personal',
+    desktopColumns: 5,
     items: [
       { label: 'Ingenieros', slug: 'ingenieros', image: img.personalIngenieros },
       { label: 'Arquitectos', slug: 'arquitectos', image: img.personalArquitectos },
@@ -103,39 +109,87 @@ const TAXONOMY: Section[] = [
   },
 ];
 
+// Mismo número de columnas de escritorio que la referencia, pero reduce en
+// pantallas angostas en vez de forzar columnas que no caben.
+function useColumns(desktopColumns: number) {
+  const { width } = useWindowDimensions();
+  if (!IS_WEB) return 2;
+  if (width < 480) return 2;
+  if (width < 760) return 3;
+  return desktopColumns;
+}
+
+function TaxonomySection({
+  section,
+  index,
+  onSelectCategory,
+}: {
+  section: Section;
+  index: number;
+  onSelectCategory: (category: Category) => void;
+}) {
+  const columns = useColumns(section.desktopColumns);
+  const [fade] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    Animated.timing(fade, {
+      toValue: 1,
+      duration: 520,
+      delay: index * 90,
+      useNativeDriver: true,
+    }).start();
+  }, [fade, index]);
+
+  return (
+    <Animated.View
+      style={[
+        styles.section,
+        {
+          opacity: fade,
+          transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }],
+        },
+      ]}
+    >
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>{section.title}</Text>
+        <Pressable
+          onPress={() => onSelectCategory(section.category)}
+          style={({ hovered }: any) => [styles.seeAll, IS_WEB && hovered && styles.seeAllHovered]}
+        >
+          <Text style={styles.seeAllText}>Ver todo</Text>
+        </Pressable>
+      </View>
+      <View style={styles.tilesRow}>
+        {section.items.map((item) => (
+          <Pressable
+            key={item.slug}
+            onPress={() => onSelectCategory(section.category)}
+            style={({ hovered }: any) => [
+              styles.tile,
+              { flexBasis: `${100 / columns}%` },
+              IS_WEB && hovered && styles.tileHovered,
+            ]}
+          >
+            <View style={styles.tilePhotoWrap}>
+              {item.image ? (
+                <Image source={item.image} style={styles.tilePhoto} resizeMode="cover" />
+              ) : (
+                <View style={styles.tilePhotoPlaceholder} />
+              )}
+            </View>
+            <Text style={styles.tileLabel} numberOfLines={2}>{item.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </Animated.View>
+  );
+}
+
 export default function CategoryTaxonomy({ onSelectCategory }: { onSelectCategory: (category: Category) => void }) {
   return (
     <View style={styles.container}>
-      {TAXONOMY.map((section) => (
-        <View key={section.title} style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{section.title}</Text>
-            <Pressable
-              onPress={() => onSelectCategory(section.category)}
-              style={({ hovered }: any) => [styles.seeAll, IS_WEB && hovered && styles.seeAllHovered]}
-            >
-              <Text style={styles.seeAllText}>Ver todo</Text>
-            </Pressable>
-          </View>
-          <View style={styles.tilesRow}>
-            {section.items.map((item) => (
-              <Pressable
-                key={item.slug}
-                onPress={() => onSelectCategory(section.category)}
-                style={({ hovered }: any) => [styles.tile, IS_WEB && hovered && styles.tileHovered]}
-              >
-                <View style={styles.tileImageWrap}>
-                  {item.image ? (
-                    <Image source={item.image} style={styles.tileImage} resizeMode="cover" />
-                  ) : (
-                    <View style={styles.tileImagePlaceholder} />
-                  )}
-                </View>
-                <Text style={styles.tileLabel} numberOfLines={2}>{item.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
+      {TAXONOMY.map((section, index) => (
+        <TaxonomySection key={section.title} section={section} index={index} onSelectCategory={onSelectCategory} />
       ))}
     </View>
   );
@@ -143,7 +197,7 @@ export default function CategoryTaxonomy({ onSelectCategory }: { onSelectCategor
 
 const styles = StyleSheet.create({
   container: { paddingTop: spacing.xl },
-  section: { marginBottom: spacing.xl },
+  section: { marginBottom: spacing.xxl },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -158,22 +212,27 @@ const styles = StyleSheet.create({
   tilesRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.md,
+    rowGap: spacing.lg,
+    columnGap: spacing.md,
     paddingHorizontal: spacing.lg,
   },
-  tile: { width: 92, alignItems: 'center' },
-  tileHovered: { opacity: 0.85 },
-  tileImageWrap: {
-    width: 84,
-    height: 84,
-    borderRadius: radii.full,
+  // Tarjetas rectangulares con foto arriba y etiqueta debajo, como en la
+  // referencia (no avatares circulares) — misma proporción en todas las
+  // secciones para que las filas queden parejas.
+  tile: { paddingHorizontal: 0 },
+  tileHovered: { transform: [{ translateY: -3 }] } as any,
+  tilePhotoWrap: {
+    aspectRatio: 4 / 3,
+    borderRadius: radii.lg,
     overflow: 'hidden',
     backgroundColor: dark.surfaceAlt,
     borderWidth: 1,
     borderColor: dark.border,
-    marginBottom: spacing.xs,
-  },
-  tileImage: { width: '100%', height: '100%' },
-  tileImagePlaceholder: { width: '100%', height: '100%', backgroundColor: dark.surfaceAlt },
-  tileLabel: { fontSize: 11, fontWeight: '600', color: dark.textSecondary, textAlign: 'center', lineHeight: 14 },
+    marginBottom: spacing.sm,
+    transitionProperty: 'border-color, box-shadow',
+    transitionDuration: '180ms',
+  } as any,
+  tilePhoto: { width: '100%', height: '100%' },
+  tilePhotoPlaceholder: { width: '100%', height: '100%', backgroundColor: dark.surfaceAlt },
+  tileLabel: { fontSize: 12.5, fontWeight: '600', color: dark.textSecondary, textAlign: 'center', lineHeight: 16, paddingHorizontal: spacing.xs },
 });
