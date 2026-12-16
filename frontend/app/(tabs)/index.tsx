@@ -1,10 +1,10 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { View, Text, Pressable, StyleSheet, FlatList, Image, ActivityIndicator, Alert, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { apiClient } from '../../src/api/client';
 import { Product, Category, TransactionType } from '../../src/types/models';
-import { Package, Star, Truck, Wrench, HardHat, LayoutGrid } from 'lucide-react-native';
+import { Package, Star } from 'lucide-react-native';
 import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 import { useSearch } from '../../src/contexts/SearchContext';
 import Hero from '../../src/components/Hero';
@@ -15,15 +15,11 @@ const TRANSACTIONS: TransactionType[] = ['venta', 'renta'];
 const IS_WEB = Platform.OS === 'web';
 const CARD_MIN_WIDTH = 230;
 
-// Los "5 pilares" del catálogo: las 4 categorías reales con las que de
-// hecho se puede filtrar, más un quinto cuadro que quita el filtro en vez
-// de inventar una categoría que no existe en el modelo de datos.
-const PILLARS: { key: Category | null; label: string; icon: typeof Truck }[] = [
-  { key: 'maquinaria', label: 'Maquinaria Pesada', icon: Truck },
-  { key: 'herramientas', label: 'Herramientas', icon: Wrench },
-  { key: 'materiales', label: 'Materiales', icon: Package },
-  { key: 'personal', label: 'Personal', icon: HardHat },
-  { key: null, label: 'Todo el catálogo', icon: LayoutGrid },
+type SortKey = 'relevancia' | 'precio-asc' | 'precio-desc';
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: 'relevancia', label: 'Relevancia' },
+  { key: 'precio-asc', label: 'Menor precio' },
+  { key: 'precio-desc', label: 'Mayor precio' },
 ];
 
 function notify(title: string, message: string) {
@@ -42,8 +38,15 @@ export default function HomeScreen() {
   const { q, inputRef } = useSearch();
   const [category, setCategory] = useState<Category | null>(null);
   const [transactionType, setTransactionType] = useState<TransactionType | null>(null);
+  const [sortBy, setSortBy] = useState<SortKey>('relevancia');
 
   const numColumns = IS_WEB ? Math.max(2, Math.min(6, Math.floor(width / CARD_MIN_WIDTH))) : 1;
+
+  const sortedProducts = useMemo(() => {
+    if (sortBy === 'precio-asc') return [...products].sort((a, b) => a.price_mxn - b.price_mxn);
+    if (sortBy === 'precio-desc') return [...products].sort((a, b) => b.price_mxn - a.price_mxn);
+    return products;
+  }, [products, sortBy]);
 
   const loadProducts = useCallback(async () => {
     try {
@@ -97,46 +100,53 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <Hero onExplore={() => inputRef.current?.focus()} onSecondary={() => router.push('/map')} />
-      <View style={styles.pillarsRow}>
-        {PILLARS.map(({ key, label, icon: Icon }) => {
-          const active = category === key;
-          return (
-            <Pressable
-              key={label}
-              style={({ hovered }: any) => [styles.pillarCard, active && styles.pillarCardActive, IS_WEB && hovered && !active && styles.pillarCardHovered]}
-              onPress={() => setCategory(key)}
-            >
-              <View style={[styles.pillarIconWrap, active && styles.pillarIconWrapActive]}>
-                <Icon size={20} color={active ? dark.bg : dark.gold} />
-              </View>
-              <Text style={[styles.pillarLabel, active && styles.pillarLabelActive]}>{label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
       <CategoryTaxonomy onSelectCategory={setCategory} />
-      <View style={styles.filterRow}>
-        <View style={styles.filterChips}>
-          <Pressable style={({ hovered }: any) => [styles.filterChip, !category && styles.filterActive, IS_WEB && hovered && !!category && styles.filterChipHovered]} onPress={() => setCategory(null)}>
-            <Text style={[styles.filterText, !category && styles.filterTextActive]}>Todos</Text>
-          </Pressable>
-          {CATEGORIES.map((c) => (
-            <Pressable key={c} style={({ hovered }: any) => [styles.filterChip, category === c && styles.filterActive, IS_WEB && hovered && category !== c && styles.filterChipHovered]} onPress={() => setCategory(c)}>
-              <Text style={[styles.filterText, category === c && styles.filterTextActive]}>{c}</Text>
-            </Pressable>
-          ))}
+      <View style={styles.catalogSection}>
+        <View style={styles.catalogHeaderRow}>
+          <View>
+            <Text style={styles.catalogTitle}>Catálogo completo</Text>
+            <Text style={styles.catalogCount}>
+              {loading ? 'Buscando...' : `${products.length} resultado${products.length === 1 ? '' : 's'}`}
+            </Text>
+          </View>
+          {IS_WEB && (
+            <View style={styles.sortRow}>
+              <Text style={styles.sortLabel}>Ordenar:</Text>
+              {SORTS.map(({ key, label }) => (
+                <Pressable
+                  key={key}
+                  style={({ hovered }: any) => [styles.sortChip, sortBy === key && styles.sortChipActive, hovered && sortBy !== key && styles.filterChipHovered]}
+                  onPress={() => setSortBy(key)}
+                >
+                  <Text style={[styles.sortText, sortBy === key && styles.sortTextActive]}>{label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
         </View>
-        <View style={styles.typeChips}>
-          {TRANSACTIONS.map((t) => (
-            <Pressable key={t} style={({ hovered }: any) => [styles.typeChip, transactionType === t && styles.typeActive, IS_WEB && hovered && transactionType !== t && styles.filterChipHovered]} onPress={() => setTransactionType(transactionType === t ? null : t)}>
-              <Text style={[styles.typeText, transactionType === t && styles.typeTextActive]}>{t}</Text>
+        <View style={styles.filterRow}>
+          <View style={styles.filterChips}>
+            <Pressable style={({ hovered }: any) => [styles.filterChip, !category && styles.filterActive, IS_WEB && hovered && !!category && styles.filterChipHovered]} onPress={() => setCategory(null)}>
+              <Text style={[styles.filterText, !category && styles.filterTextActive]}>Todos</Text>
             </Pressable>
-          ))}
+            {CATEGORIES.map((c) => (
+              <Pressable key={c} style={({ hovered }: any) => [styles.filterChip, category === c && styles.filterActive, IS_WEB && hovered && category !== c && styles.filterChipHovered]} onPress={() => setCategory(c)}>
+                <Text style={[styles.filterText, category === c && styles.filterTextActive]}>{c}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <View style={styles.typeChips}>
+            {TRANSACTIONS.map((t) => (
+              <Pressable key={t} style={({ hovered }: any) => [styles.typeChip, transactionType === t && styles.typeActive, IS_WEB && hovered && transactionType !== t && styles.filterChipHovered]} onPress={() => setTransactionType(transactionType === t ? null : t)}>
+                <Text style={[styles.typeText, transactionType === t && styles.typeTextActive]}>{t}</Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
       </View>
       {loading ? <ActivityIndicator style={styles.loader} color={colors.dark.gold} /> : (
         <FlatList
-          data={products}
+          data={sortedProducts}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           numColumns={numColumns}
@@ -154,42 +164,27 @@ const dark = colors.dark;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: dark.bg },
-  // Los 5 "pilares" — organización tipo Mercado Libre: un cuadro grande y
-  // clicleable por categoría real, más "Todo el catálogo" para quitar el
-  // filtro, en vez de los chips chicos de antes como única forma de filtrar.
-  pillarsRow: {
+  // Barra de catálogo tipo Mercado Libre/Amazon: título + conteo real de
+  // resultados + orden, con los chips de filtro debajo — reemplaza los
+  // "5 pilares" (redundantes con CategoryTaxonomy, que ya cubre esa misma
+  // navegación por categoría de forma más visual).
+  catalogSection: { paddingTop: spacing.sm },
+  catalogHeaderRow: {
     flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xxl,
   },
-  pillarCard: {
-    flexGrow: 1,
-    flexBasis: IS_WEB ? 160 : '30%',
-    minWidth: IS_WEB ? 160 : 100,
-    alignItems: 'center',
-    backgroundColor: dark.surface,
-    borderWidth: 1,
-    borderColor: dark.border,
-    borderRadius: radii.lg,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.sm,
-  },
-  pillarCardHovered: { borderColor: dark.gold },
-  pillarCardActive: { backgroundColor: dark.goldSoft, borderColor: dark.gold },
-  pillarIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: radii.full,
-    backgroundColor: dark.surfaceAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-  },
-  pillarIconWrapActive: { backgroundColor: dark.gold },
-  pillarLabel: { fontSize: 12.5, fontWeight: '600', color: dark.textSecondary, textAlign: 'center' },
-  pillarLabelActive: { color: dark.textPrimary },
+  catalogTitle: { fontSize: 18, fontFamily: fonts.displayBold, color: dark.textPrimary, textTransform: 'uppercase', letterSpacing: 0.3 },
+  catalogCount: { fontSize: 12.5, color: dark.textMuted, marginTop: 2 },
+  sortRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  sortLabel: { fontSize: 12, fontWeight: '600', color: dark.textMuted, marginRight: 2 },
+  sortChip: { borderWidth: 1, borderColor: dark.border, borderRadius: radii.full, paddingHorizontal: spacing.md, paddingVertical: 6 },
+  sortChipActive: { backgroundColor: dark.goldSoft, borderColor: dark.gold },
+  sortText: { fontSize: 12, fontWeight: '600', color: dark.textSecondary },
+  sortTextActive: { color: dark.gold },
   filterRow: {
     flexDirection: IS_WEB ? 'row' : 'column',
     alignItems: IS_WEB ? 'center' : 'flex-start',

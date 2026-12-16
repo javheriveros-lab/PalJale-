@@ -95,10 +95,14 @@ export default function Hero({ onExplore, onSecondary }: Props) {
 // Saca el hero del contenedor centrado a 1120px de WebAppShell para que la
 // foto ocupe todo el ancho del navegador (full-bleed), no una caja. Son
 // propiedades CSS puras (vw/calc) que el tipado de ViewStyle no conoce.
+// El marginTop negativo cancela el paddingVertical del contenedor de
+// WebAppShell para que la foto quede pegada al navbar, sin franja oscura
+// de por medio — como el banner de Mercado Libre/Amazon bajo su header.
 const fullBleedWeb = {
   width: '100vw',
   marginLeft: 'calc(50% - 50vw)',
   marginRight: 'calc(50% - 50vw)',
+  marginTop: -spacing.xxl,
 } as any;
 
 // Capa de "fondo con movimiento": un retículo diagonal tipo plano técnico
