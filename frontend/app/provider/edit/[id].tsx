@@ -9,7 +9,7 @@ import MapPicker from '../../../src/components/MapPicker';
 import { ArrowLeft, Save } from 'lucide-react-native';
 
 const THEME_ORANGE = '#F37820';
-const CATEGORIES = ['maquinaria', 'herramientas', 'materiales', 'personal'] as const;
+const CATEGORIES = ['maquinaria', 'herramientas', 'personal', 'transporte', 'materiales'] as const;
 const CONDITIONS = ['nuevo', 'usado', 'na'] as const;
 
 export default function EditProductScreen() {

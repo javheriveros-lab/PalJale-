@@ -1,6 +1,6 @@
 export type Role = 'cliente' | 'proveedor' | 'profesional' | 'admin';
 export type VerificationStatus = 'pendiente' | 'en_revision' | 'verificado' | 'rechazada';
-export type Category = 'maquinaria' | 'herramientas' | 'materiales' | 'personal';
+export type Category = 'maquinaria' | 'herramientas' | 'materiales' | 'personal' | 'transporte';
 export type TransactionType = 'venta' | 'renta';
 export type OrderStatus = 'creada' | 'aceptada' | 'rechazada' | 'pickup_listo' | 'en_transito' | 'entregada' | 'devuelta' | 'cancelada';
 export type PaymentStatus = 'unpaid' | 'pending' | 'paid' | 'refunded' | 'failed';

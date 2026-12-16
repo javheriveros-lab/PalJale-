@@ -4,20 +4,26 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { apiClient } from '../../src/api/client';
 import { Product, Category, TransactionType } from '../../src/types/models';
-import { Package, Star } from 'lucide-react-native';
+import { Package, Star, MapPin, FileCheck2, Zap } from 'lucide-react-native';
 import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 import { useSearch } from '../../src/contexts/SearchContext';
 import Hero from '../../src/components/Hero';
-import PillarsRow from '../../src/components/PillarsRow';
-import Highlights from '../../src/components/Highlights';
-import CategoryTaxonomy from '../../src/components/CategoryTaxonomy';
-import ProductCarousel from '../../src/components/ProductCarousel';
-import PromoBanner from '../../src/components/PromoBanner';
+import PillarsRow, { CategoryCounts } from '../../src/components/PillarsRow';
 
-const CATEGORIES: Category[] = ['maquinaria', 'herramientas', 'materiales', 'personal'];
+const CATEGORIES: Category[] = ['maquinaria', 'herramientas', 'personal', 'transporte', 'materiales'];
 const TRANSACTIONS: TransactionType[] = ['venta', 'renta'];
 const IS_WEB = Platform.OS === 'web';
 const CARD_MIN_WIDTH = 230;
+
+// Franja de widgets reales cerca del catálogo (distinta de la del Hero):
+// el mapa de equipos cercanos, el contrato digital en PDF (/api/contracts)
+// y el formulario de publicación de una sola pantalla ya existen — nada de
+// "tiempo real" ni "24/7" que no se pueda verificar en el código.
+const CATALOG_TRUST_ITEMS = [
+  { icon: MapPin, label: 'Equipos cerca de ti' },
+  { icon: FileCheck2, label: 'Contratos digitales' },
+  { icon: Zap, label: 'Publica en minutos' },
+];
 
 type SortKey = 'relevancia' | 'precio-asc' | 'precio-desc';
 const SORTS: { key: SortKey; label: string }[] = [
@@ -43,6 +49,8 @@ export default function HomeScreen() {
   const [category, setCategory] = useState<Category | null>(null);
   const [transactionType, setTransactionType] = useState<TransactionType | null>(null);
   const [sortBy, setSortBy] = useState<SortKey>('relevancia');
+  const [categoryCounts, setCategoryCounts] = useState<CategoryCounts | null>(null);
+  const [catalogTotal, setCatalogTotal] = useState<number | null>(null);
 
   const numColumns = IS_WEB ? Math.max(2, Math.min(6, Math.floor(width / CARD_MIN_WIDTH))) : 1;
 
@@ -51,18 +59,6 @@ export default function HomeScreen() {
     if (sortBy === 'precio-desc') return [...products].sort((a, b) => b.price_mxn - a.price_mxn);
     return products;
   }, [products, sortBy]);
-
-  // Carruseles con datos reales (nada de "ofertas" inventadas): los mejor
-  // valorados y los más recientes, igual que haría cualquier marketplace,
-  // pero derivados de los campos que ya existen (rating, created_at).
-  const topRated = useMemo(
-    () => [...products].filter((p) => p.rating > 0).sort((a, b) => b.rating - a.rating).slice(0, 10),
-    [products]
-  );
-  const newest = useMemo(
-    () => [...products].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 10),
-    [products]
-  );
 
   const loadProducts = useCallback(async () => {
     try {
@@ -82,6 +78,14 @@ export default function HomeScreen() {
   }, [q, category, transactionType]);
 
   useEffect(() => { loadProducts(); }, [loadProducts]);
+
+  // Conteo real por categoría (y total del catálogo) para los pilares — una
+  // sola carga independiente de los filtros, calculada en el backend.
+  useEffect(() => {
+    apiClient('/api/products/category-counts')
+      .then((res) => { setCategoryCounts(res.categories || {}); setCatalogTotal(res.total ?? null); })
+      .catch((err) => console.error('Error al cargar conteos de categoría:', err));
+  }, []);
 
   function renderItem({ item }: { item: Product }) {
     return (
@@ -122,29 +126,25 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <Hero onExplore={() => inputRef.current?.focus()} onSecondary={() => router.push('/map')} />
-      <Highlights />
-      <PillarsRow selected={category} onSelectCategory={setCategory} />
-      <CategoryTaxonomy onSelectCategory={setCategory} />
-      <ProductCarousel
-        title="Los mejor valorados"
-        products={topRated}
-        onPressProduct={(item) => router.push(`/product/${item.id}`)}
-      />
-      <PromoBanner
-        title="¿Tienes maquinaria, herramientas o personal disponible?"
-        subtitle="Publica tu equipo o tus servicios en Pal Jale y llega a empresas y obras que los necesitan."
-        ctaLabel="Publicar en Pal Jale"
-        onPress={() => router.push('/provider')}
-      />
-      <ProductCarousel
-        title="Recién publicado"
-        products={newest}
-        onPressProduct={(item) => router.push(`/product/${item.id}`)}
+      <PillarsRow
+        selected={category}
+        onSelectCategory={setCategory}
+        onSeeAll={() => setCategory(null)}
+        counts={categoryCounts}
+        total={catalogTotal}
       />
       <View style={styles.catalogSection}>
+        <View style={styles.trustRow}>
+          {CATALOG_TRUST_ITEMS.map(({ icon: Icon, label }) => (
+            <View key={label} style={styles.trustItem}>
+              <Icon size={14} color={dark.accent} />
+              <Text style={styles.trustText}>{label}</Text>
+            </View>
+          ))}
+        </View>
         <View style={styles.catalogHeaderRow}>
           <View>
-            <Text style={styles.catalogTitle}>Catálogo completo</Text>
+            <Text style={styles.catalogTitle}>Equipos disponibles</Text>
             <Text style={styles.catalogCount}>
               {loading ? 'Buscando...' : `${products.length} resultado${products.length === 1 ? '' : 's'}`}
             </Text>
@@ -235,11 +235,23 @@ const dark = colors.dark;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: dark.bg },
-  // Barra de catálogo tipo Mercado Libre/Amazon: título + conteo real de
+  // Barra de catálogo: franja de widgets reales, título + conteo real de
   // resultados + orden, con los chips de filtro debajo. El selector visual
-  // de categoría vive arriba (PillarsRow + CategoryTaxonomy); esta barra es
-  // el control fino (orden, tipo de transacción) sobre el grid completo.
+  // de categoría vive arriba en PillarsRow; esta barra es el control fino
+  // (orden, tipo de transacción) sobre el grid completo.
   catalogSection: { paddingTop: spacing.sm },
+  trustRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.lg,
+    marginBottom: spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: dark.border,
+  },
+  trustItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  trustText: { color: dark.textSecondary, fontSize: 12.5, fontWeight: '600' },
   catalogHeaderRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',

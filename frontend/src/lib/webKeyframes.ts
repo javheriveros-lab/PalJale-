@@ -1,10 +1,10 @@
 import { Platform } from 'react-native';
 
 // RN StyleSheet no puede declarar @keyframes ni @media — esto inyecta una
-// sola etiqueta <style> en el DOM (solo web, una vez) con las animaciones
-// que usan Hero y CategoryTaxonomy. La regla queda envuelta en
-// "prefers-reduced-motion: no-preference" para que, por defecto, quien pida
-// menos movimiento simplemente no reciba la animación (sin JS extra).
+// sola etiqueta <style> en el DOM (solo web, una vez) con la animación que
+// usa Hero. La regla queda envuelta en "prefers-reduced-motion:
+// no-preference" para que, por defecto, quien pida menos movimiento
+// simplemente no reciba la animación (sin JS extra).
 let injected = false;
 
 export function ensureWebKeyframes() {

@@ -16,7 +16,7 @@ export default function MapScreen() {
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const categories = ['maquinaria', 'herramientas', 'materiales', 'personal'];
+  const categories = ['maquinaria', 'herramientas', 'personal', 'transporte', 'materiales'];
 
   const loadProducts = useCallback(async (lat: number, lng: number) => {
     try { setLoading(true); const res = await getNearbyProducts({ lat, lng, max_km: radius, category: selectedCategory || undefined, limit: 50 }); setProducts(res.items || []); }

@@ -25,7 +25,7 @@ class ProductCreate(BaseModel):
 
     @validator("category")
     def valid_category(cls, v):
-        if v not in ("maquinaria", "herramientas", "materiales", "personal"):
+        if v not in ("maquinaria", "herramientas", "materiales", "personal", "transporte"):
             raise ValueError("Categoría inválida")
         return v
 
@@ -52,7 +52,7 @@ class ProductUpdate(BaseModel):
     def valid_category(cls, v):
         if v is None:
             return v
-        if v not in ("maquinaria", "herramientas", "materiales", "personal"):
+        if v not in ("maquinaria", "herramientas", "materiales", "personal", "transporte"):
             raise ValueError("Categoría inválida")
         return v
 
@@ -96,6 +96,24 @@ async def list_products(
     cursor = db.products.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit)
     items = await cursor.to_list(length=limit)
     return {"items": items, "total": total, "limit": limit, "skip": skip}
+
+
+@router.get("/products/category-counts")
+async def category_counts():
+    """Conteos reales por categoría (y precio mínimo si aplica), calculados
+    en vivo de la base de datos — no cifras de ejemplo. Debe registrarse
+    antes de /products/{product_id} para no chocar con esa ruta dinámica."""
+    db = await get_db()
+    pipeline = [
+        {"$group": {"_id": "$category", "count": {"$sum": 1}, "min_price_mxn": {"$min": "$price_mxn"}}},
+    ]
+    rows = await db.products.aggregate(pipeline).to_list(length=None)
+    total = await db.products.count_documents({})
+    categories = {
+        row["_id"]: {"count": row["count"], "min_price_mxn": row["min_price_mxn"]}
+        for row in rows if row["_id"]
+    }
+    return {"total": total, "categories": categories}
 
 
 @router.get("/products/{product_id}")

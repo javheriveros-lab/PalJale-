@@ -99,7 +99,7 @@ export default function Hero({ onExplore, onSecondary }: Props) {
   );
 }
 
-// Saca el hero del contenedor centrado a 1120px de WebAppShell para que la
+// Saca el hero del contenedor centrado de WebAppShell para que la
 // foto ocupe todo el ancho del navegador (full-bleed), no una caja. Son
 // propiedades CSS puras (vw/calc) que el tipado de ViewStyle no conoce.
 // El marginTop negativo cancela el paddingVertical del contenedor de
