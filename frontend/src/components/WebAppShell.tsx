@@ -109,7 +109,19 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   // Barra oscura de alto contraste en vez del navbar blanco genérico —
   // más cercana a una señalética de obra que a una plantilla de SaaS.
-  navbar: { backgroundColor: colors.dark.bg, borderBottomWidth: 3, borderBottomColor: colors.dark.gold },
+  // La sombra hacia abajo la separa del contenido como una barra flotante
+  // (profundidad real, no solo un borde de color).
+  navbar: {
+    backgroundColor: colors.dark.bg,
+    borderBottomWidth: 3,
+    borderBottomColor: colors.dark.gold,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 16,
+    elevation: 12,
+    zIndex: 10,
+  } as any,
   navInner: {
     flexDirection: 'row',
     alignItems: 'center',

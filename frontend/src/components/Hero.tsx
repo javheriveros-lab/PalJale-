@@ -112,11 +112,11 @@ const fullBleedWeb = {
   marginTop: -spacing.xxl,
 } as any;
 
-// Capa de "fondo con movimiento": un retículo diagonal tipo plano técnico
-// que se desplaza lentamente (CSS puro, sin Three.js — más liviano y
-// respeta prefers-reduced-motion vía @media en ensureWebKeyframes). Es la
-// identidad "industrial" de la marca, no una foto, así que vive encima del
-// degradado con opacidad muy baja para no competir con el texto.
+// Capa de "fondo con movimiento": una retícula técnica (como un plano de
+// obra) más un resplandor cálido detrás del título, en vez del rayado
+// diagonal casi imperceptible de antes — visible de un vistazo, sin
+// interacción, y sigue respetando prefers-reduced-motion vía @media en
+// ensureWebKeyframes.
 const driftLayerWeb = {
   position: 'absolute',
   top: 0,
@@ -124,7 +124,10 @@ const driftLayerWeb = {
   right: 0,
   bottom: 0,
   backgroundImage:
-    'repeating-linear-gradient(45deg, rgba(217,167,44,0.10) 0px, rgba(217,167,44,0.10) 1px, transparent 1px, transparent 28px)',
+    'radial-gradient(circle at 15% 25%, rgba(217,167,44,0.30), transparent 45%),' +
+    'linear-gradient(rgba(245,241,234,0.07) 1px, transparent 1px),' +
+    'linear-gradient(90deg, rgba(245,241,234,0.07) 1px, transparent 1px)',
+  backgroundSize: 'auto, 40px 40px, 40px 40px',
   animationName: 'palJaleDrift',
   animationDuration: '36s',
   animationTimingFunction: 'linear',
@@ -140,11 +143,11 @@ const styles = StyleSheet.create({
   heroTitle: {
     color: dark.textPrimary,
     fontFamily: fonts.displayBold,
-    fontSize: 32,
-    lineHeight: 36,
-    letterSpacing: -0.5,
+    fontSize: 33,
+    lineHeight: 37,
+    letterSpacing: -0.6,
   },
-  heroTitleDesktop: { fontSize: 44, lineHeight: 48 },
+  heroTitleDesktop: { fontSize: 48, lineHeight: 52, letterSpacing: -1 },
   heroSubtitle: {
     color: dark.textSecondary,
     fontSize: 15,
@@ -158,7 +161,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
     borderRadius: 6,
-    transitionProperty: 'background-color, transform',
+    // Resplandor cálido permanente (no solo al hover) para que el CTA se
+    // sienta "iluminado" incluso en una vista estática de la página.
+    shadowColor: dark.gold,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.4,
+    shadowRadius: 22,
+    elevation: 10,
+    transitionProperty: 'background-color, transform, box-shadow',
     transitionDuration: '160ms',
     transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
   } as any,

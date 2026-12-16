@@ -78,6 +78,7 @@ export default function HomeScreen() {
           IS_WEB && pressed && styles.cardPressed,
         ]}
       >
+        <View style={styles.cardAccent} />
         <View style={styles.imageWrap}>
           {item.image_url ? (
             <Image source={{ uri: item.image_url }} style={[styles.image, IS_WEB && styles.imageWeb]} />
@@ -274,6 +275,9 @@ const styles = StyleSheet.create({
   list: { padding: spacing.lg, paddingBottom: 40 },
   row: { gap: spacing.md },
   card: { flex: 1, backgroundColor: dark.surface, borderRadius: radii.lg, marginBottom: spacing.md, overflow: 'hidden', borderWidth: 1, borderColor: dark.border },
+  // Listón dorado siempre visible (no solo al hover) para que cada tarjeta
+  // se sienta de marca incluso en reposo, no solo una caja gris con foto.
+  cardAccent: { height: 3, width: '100%', backgroundColor: dark.gold },
   cardWeb: {
     ...shadows.sm,
     transitionProperty: 'transform, box-shadow',

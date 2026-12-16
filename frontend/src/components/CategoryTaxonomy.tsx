@@ -152,7 +152,10 @@ function TaxonomySection({
       ]}
     >
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>{section.title}</Text>
+        <View style={styles.sectionTitleRow}>
+          <View style={styles.sectionAccent} />
+          <Text style={styles.sectionTitle}>{section.title}</Text>
+        </View>
         <Pressable
           onPress={() => onSelectCategory(section.category)}
           style={({ hovered, pressed }: any) => [
@@ -215,6 +218,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     marginBottom: spacing.md,
   },
+  sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  sectionAccent: { width: 4, height: 18, borderRadius: 2, backgroundColor: dark.gold },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: dark.textPrimary, textTransform: 'uppercase', letterSpacing: 0.4 },
   seeAll: {
     paddingHorizontal: spacing.sm,
