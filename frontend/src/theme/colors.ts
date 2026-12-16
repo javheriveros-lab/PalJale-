@@ -38,32 +38,35 @@ export const colors = {
   white: '#ffffff',
   overlay: 'rgba(28, 25, 23, 0.5)',
 
-  // Tema "arcilla + oro de lujo" — por ahora solo para el catálogo/hero y
+  // Tema "marketplace de lujo" — por ahora solo para el catálogo/hero y
   // el navbar web (pedido explícito por referencia visual), no reemplaza
   // la paleta clara de arriba que usan el resto de las pantallas.
   //
-  // `bg` es el lienzo de arcilla (#bd9479, pedido explícito del usuario)
-  // detrás del contenido suelto (hero, categorías, carruseles, catálogo).
-  // `surface`/`surfaceAlt` siguen siendo el café espresso oscuro de antes:
-  // navbar, tarjetas y botones se quedan oscuros para que el oro (`gold`)
-  // conserve el contraste alto que ya tenía — oro brillante sobre arcilla
-  // clara da ~1.2:1 (ilegible), así que el oro vive solo sobre superficies
-  // oscuras, nunca como texto suelto sobre la arcilla.
-  // `textOnLight*`/`borderOnLight` son los tokens nuevos para texto/bordes
-  // que caen directo sobre la arcilla (sin tarjeta oscura debajo).
+  // `bg`/`cardBg` son el lienzo crema y las tarjetas blancas (pedido
+  // explícito: superficies bien definidas, no la arcilla de la iteración
+  // anterior). `surface`/`surfaceAlt` son el marrón oscuro profundo del
+  // header/hero/CTA — ahí vive el oro (`gold`) como texto, porque oro
+  // brillante sobre crema o blanco da ~2.6-2.7:1 (ilegible, ver cálculo en
+  // textOnLight) — por eso el oro es siempre un detalle (borde, ícono,
+  // relleno de botón, tira decorativa), nunca el color de un texto chico.
+  // `textOnLight*`/`borderOnLight`/`cardBorder` son los tokens para texto y
+  // bordes que caen sobre el lienzo claro o las tarjetas blancas.
   dark: {
-    bg: '#bd9479',
-    surface: '#211a14',
-    surfaceAlt: '#2a2118',
+    bg: '#FAF8F5',
+    cardBg: '#FFFFFF',
+    placeholder: '#EDE4D8',
+    surface: '#231710',
+    surfaceAlt: '#3A261B',
     border: 'rgba(245,241,234,0.1)',
-    borderOnLight: 'rgba(36,20,8,0.22)',
-    textPrimary: '#f5f1ea',
-    textSecondary: 'rgba(245,241,234,0.72)',
-    textMuted: 'rgba(245,241,234,0.48)',
-    textOnLight: '#241408',
-    textOnLightMuted: 'rgba(36,20,8,0.62)',
-    gold: '#d9a72c',
-    goldDark: '#b8871f',
-    goldSoft: 'rgba(217,167,44,0.14)',
+    borderOnLight: 'rgba(35,23,16,0.14)',
+    cardBorder: 'rgba(35,23,16,0.08)',
+    textPrimary: '#FAF8F5',
+    textSecondary: 'rgba(250,248,245,0.72)',
+    textMuted: 'rgba(250,248,245,0.48)',
+    textOnLight: '#1A1614',
+    textOnLightMuted: 'rgba(26,22,20,0.62)',
+    gold: '#D4AF37',
+    goldDark: '#C6973F',
+    goldSoft: 'rgba(212,175,55,0.14)',
   },
 } as const;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useRouter, usePathname } from 'expo-router';
-import { Home, MapPin, ClipboardList, User, ShoppingCart, LogIn, Search } from 'lucide-react-native';
+import { Home, MapPin, ClipboardList, User, ShoppingCart, LogIn, Search, Plus } from 'lucide-react-native';
 import { colors, spacing, radii, shadows, fonts } from '../theme';
 import { useAuth } from '../contexts/AuthContext';
 import { useSearch } from '../contexts/SearchContext';
@@ -10,6 +10,7 @@ import Logo from './ui/Logo';
 const PUBLIC_NAV_ITEMS = [
   { href: '/', label: 'Catálogo', icon: Home, match: ['/', '/index'] },
   { href: '/map', label: 'Mapa', icon: MapPin, match: ['/map'] },
+  { href: '/provider', label: 'Publicar', icon: Plus, match: ['/provider'] },
 ] as const;
 
 const SESSION_NAV_ITEMS = [
@@ -61,6 +62,18 @@ export default function WebAppShell({ children }: { children: React.ReactNode })
               onBlur={() => setSearchFocused(false)}
               returnKeyType="search"
             />
+            {/* Botón de búsqueda explícito y clicable — antes el ícono era
+                solo decorativo y la única forma de buscar era Enter. */}
+            <Pressable
+              onPress={submitSearch}
+              style={({ hovered, pressed }: any) => [
+                styles.searchBtn,
+                hovered && styles.searchBtnHovered,
+                pressed && styles.searchBtnPressed,
+              ]}
+            >
+              <Search size={14} color={colors.dark.surface} />
+            </Pressable>
           </View>
           <View style={styles.links}>
             {navItems.map((item) => {
@@ -91,7 +104,7 @@ export default function WebAppShell({ children }: { children: React.ReactNode })
                 ]}
                 onPress={() => router.push('/(auth)/login')}
               >
-                <LogIn size={16} color={colors.dark.bg} />
+                <LogIn size={16} color={colors.dark.surface} />
                 <Text style={styles.loginBtnText}>Iniciar sesión</Text>
               </Pressable>
             )}
@@ -106,7 +119,12 @@ export default function WebAppShell({ children }: { children: React.ReactNode })
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+  // overflowX: 'hidden' es el resguardo del truco "full-bleed" del Hero
+  // (width:100vw + margin calc(50% - 50vw)): en navegadores donde 100vw
+  // incluye el ancho de la barra de scroll, ese cálculo se pasa por unos
+  // px y puede generar una franja/scroll horizontal fantasma — este
+  // overflow lo recorta sin afectar el resto del layout.
+  root: { flex: 1, backgroundColor: colors.bg, overflowX: 'hidden' } as any,
   // Barra oscura de alto contraste en vez del navbar blanco genérico —
   // más cercana a una señalética de obra que a una plantilla de SaaS.
   // La sombra hacia abajo la separa del contenido como una barra flotante
@@ -170,6 +188,19 @@ const styles = StyleSheet.create({
     elevation: 2,
   } as any,
   navSearchInput: { flex: 1, marginLeft: spacing.sm, fontSize: 14, color: colors.white, outlineStyle: 'none' } as any,
+  searchBtn: {
+    width: 26,
+    height: 26,
+    borderRadius: radii.sm,
+    backgroundColor: colors.dark.gold,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: spacing.sm,
+    transitionProperty: 'background-color, transform',
+    transitionDuration: '150ms',
+  } as any,
+  searchBtnHovered: { backgroundColor: colors.dark.goldDark },
+  searchBtnPressed: { transform: [{ scale: 0.92 }] } as any,
   links: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginLeft: 'auto', paddingLeft: spacing.lg },
   link: {
     flexDirection: 'row',

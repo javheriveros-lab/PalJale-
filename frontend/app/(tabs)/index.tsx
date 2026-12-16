@@ -8,10 +8,11 @@ import { Package, Star } from 'lucide-react-native';
 import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 import { useSearch } from '../../src/contexts/SearchContext';
 import Hero from '../../src/components/Hero';
+import PillarsRow from '../../src/components/PillarsRow';
+import Highlights from '../../src/components/Highlights';
 import CategoryTaxonomy from '../../src/components/CategoryTaxonomy';
 import ProductCarousel from '../../src/components/ProductCarousel';
 import PromoBanner from '../../src/components/PromoBanner';
-import BenefitsStrip from '../../src/components/BenefitsStrip';
 
 const CATEGORIES: Category[] = ['maquinaria', 'herramientas', 'materiales', 'personal'];
 const TRANSACTIONS: TransactionType[] = ['venta', 'renta'];
@@ -98,7 +99,7 @@ export default function HomeScreen() {
           {item.image_url ? (
             <Image source={{ uri: item.image_url }} style={[styles.image, IS_WEB && styles.imageWeb]} />
           ) : (
-            <View style={[styles.image, IS_WEB && styles.imageWeb, styles.imagePlaceholder]}><Package size={22} color={colors.dark.textMuted} /></View>
+            <View style={[styles.image, IS_WEB && styles.imageWeb, styles.imagePlaceholder]}><Package size={22} color={colors.dark.textOnLightMuted} /></View>
           )}
           <View style={styles.typePill}>
             <Text style={styles.typePillText}>{item.transaction_type} · {item.category}</Text>
@@ -121,6 +122,8 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <Hero onExplore={() => inputRef.current?.focus()} onSecondary={() => router.push('/map')} />
+      <Highlights />
+      <PillarsRow selected={category} onSelectCategory={setCategory} />
       <CategoryTaxonomy onSelectCategory={setCategory} />
       <ProductCarousel
         title="Los mejor valorados"
@@ -138,7 +141,6 @@ export default function HomeScreen() {
         products={newest}
         onPressProduct={(item) => router.push(`/product/${item.id}`)}
       />
-      <BenefitsStrip />
       <View style={styles.catalogSection}>
         <View style={styles.catalogHeaderRow}>
           <View>
@@ -310,9 +312,11 @@ const styles = StyleSheet.create({
   loader: { marginTop: 40 },
   list: { padding: spacing.lg, paddingBottom: 40 },
   row: { gap: spacing.md },
-  card: { flex: 1, backgroundColor: dark.surface, borderRadius: radii.lg, marginBottom: spacing.md, overflow: 'hidden', borderWidth: 1, borderColor: dark.border },
-  // Listón dorado siempre visible (no solo al hover) para que cada tarjeta
-  // se sienta de marca incluso en reposo, no solo una caja gris con foto.
+  // Tarjeta blanca de verdad (no café oscuro) con borde cálido finito —
+  // el patrón de escaneo de Mercado Libre: foto, título negro, precio
+  // negro en negritas, el dorado queda solo como detalle (tira, borde al
+  // pasar el mouse, estrella de rating), nunca como color de texto chico.
+  card: { flex: 1, backgroundColor: dark.cardBg, borderRadius: radii.lg, marginBottom: spacing.md, overflow: 'hidden', borderWidth: 1, borderColor: dark.cardBorder },
   cardAccent: { height: 3, width: '100%', backgroundColor: dark.gold },
   cardWeb: {
     ...shadows.sm,
@@ -323,7 +327,7 @@ const styles = StyleSheet.create({
   cardHovered: { transform: [{ translateY: -3 }], borderColor: dark.gold, ...shadows.md },
   cardPressed: { transform: [{ scale: 0.98 }] } as any,
   imageWrap: { position: 'relative' },
-  image: { width: '100%', height: 140, backgroundColor: dark.surfaceAlt },
+  image: { width: '100%', height: 140, backgroundColor: dark.placeholder },
   imageWeb: { height: 150 },
   imagePlaceholder: { alignItems: 'center', justifyContent: 'center' },
   typePill: { position: 'absolute', top: spacing.sm, left: spacing.sm, backgroundColor: 'rgba(21,17,13,0.78)', borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: 3 },
@@ -331,7 +335,7 @@ const styles = StyleSheet.create({
   ratingPill: { position: 'absolute', top: spacing.sm, right: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(21,17,13,0.78)', borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: 3 },
   ratingText: { fontSize: 11, fontWeight: '700', color: dark.textPrimary },
   cardBody: { padding: spacing.md },
-  cardTitle: { fontSize: 14, fontWeight: '600', color: dark.textPrimary, lineHeight: 18 },
-  cardPrice: { fontSize: 18, fontFamily: fonts.displayBold, color: dark.gold, marginTop: spacing.sm },
+  cardTitle: { fontSize: 14, fontWeight: '600', color: dark.textOnLight, lineHeight: 18 },
+  cardPrice: { fontSize: 18, fontFamily: fonts.displayBold, color: dark.textOnLight, marginTop: spacing.sm, fontVariant: ['tabular-nums'] },
   empty: { textAlign: 'center', color: dark.textOnLightMuted, marginTop: 40 },
 });
