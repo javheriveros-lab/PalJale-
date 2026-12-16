@@ -131,18 +131,15 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  // La barra de búsqueda se superpone al borde inferior del hero (tarjeta
-  // "flotante" en vez de pegada abajo) — misma técnica que usan las apps de
-  // Apple para dar sensación de capas sin recurrir a más color o bordes.
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.card,
     marginHorizontal: spacing.lg,
-    marginTop: -spacing.xxl,
+    marginTop: spacing.xl,
     borderRadius: radii.lg,
     paddingHorizontal: spacing.lg,
-    ...shadows.lg,
+    ...shadows.sm,
   },
   searchInput: { flex: 1, paddingVertical: 14, marginLeft: spacing.md, fontSize: 15, color: colors.textPrimary },
   filterRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, marginTop: spacing.xs },
