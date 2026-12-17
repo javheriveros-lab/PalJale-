@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Image, StyleSheet, ScrollView, Alert, ActivityIndicator, Platform } from 'react-native';
+import { View, Text, Image, StyleSheet, ScrollView, Alert, ActivityIndicator, Platform, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiClient } from '../../src/api/client';
@@ -24,6 +24,12 @@ function notify(title: string, message: string) {
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
+  // Antes la columna lado a lado dependía solo de Platform.OS==='web', así
+  // que un navegador móvil (mismo ancho que la app nativa) también recibía
+  // el layout de dos columnas y se apretaba. Mismo umbral que Hero.tsx
+  // (900px) para que "desktop" signifique lo mismo en toda la app.
+  const { width } = useWindowDimensions();
+  const isDesktop = IS_WEB && width >= 900;
   const [product, setProduct] = useState<Product | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -149,14 +155,17 @@ export default function ProductDetailScreen() {
         </View>
       )}
       {!!error && <Text style={styles.errorText}>{error}</Text>}
-      <Button title="Solicitar y pagar" onPress={handleOrder} loading={creating} style={styles.orderBtn} />
+      {/* En mobile el botón vive en la barra fija de abajo (zona del
+          pulgar), no aquí — tenerlo en los dos lados sería un CTA
+          duplicado con la misma intención. */}
+      {isDesktop && <Button title="Solicitar y pagar" onPress={handleOrder} loading={creating} style={styles.orderBtn} />}
     </View>
   );
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        {IS_WEB ? (
+      <ScrollView contentContainerStyle={[styles.scroll, !isDesktop && styles.scrollMobile]}>
+        {isDesktop ? (
           <View style={styles.webLayout}>
             {media}
             {buyBox}
@@ -168,6 +177,19 @@ export default function ProductDetailScreen() {
           </>
         )}
       </ScrollView>
+      {/* Barra fija de precio + acción, siempre alcanzable con el pulgar
+          sin importar cuánto se haya desplazado por la ficha (fotos, mapa,
+          descripción) — el precio y el botón ya no dependen de volver a
+          subir hasta la tarjeta de compra. */}
+      {!isDesktop && (
+        <View style={styles.mobileBar}>
+          <View>
+            <Text style={styles.mobileBarLabel}>{product.transaction_type === 'renta' ? 'Renta' : 'Precio'}</Text>
+            <Text style={styles.mobileBarPrice}>${product.price_mxn.toLocaleString()} MXN</Text>
+          </View>
+          <Button title="Solicitar y pagar" onPress={handleOrder} loading={creating} />
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -176,6 +198,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg },
   scroll: { paddingBottom: spacing.xxxl * 2 },
+  // Espacio extra al fondo del scroll para que la barra fija de precio +
+  // acción nunca tape el último contenido (mapa de entrega, dirección).
+  scrollMobile: { paddingBottom: spacing.xxxl * 3 },
   webLayout: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -215,4 +240,22 @@ const styles = StyleSheet.create({
   infoText: { fontSize: 13, color: colors.textMuted, flex: 1, lineHeight: 18 },
   errorText: { fontSize: 13, color: colors.danger, backgroundColor: colors.dangerBg, borderRadius: radii.md, padding: spacing.sm, marginTop: spacing.lg },
   orderBtn: { marginTop: spacing.xl },
+  mobileBar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    backgroundColor: colors.card,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    ...shadows.md,
+  },
+  mobileBarLabel: { fontSize: 11, fontWeight: '600', color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.3 },
+  mobileBarPrice: { fontSize: 20, fontFamily: fonts.displayBold, color: colors.textPrimary },
 });

@@ -6,8 +6,9 @@ import { getNearbyProducts } from '../../src/api/products';
 import { useRouter } from 'expo-router';
 import { SlidersHorizontal, Navigation } from 'lucide-react-native';
 import NearbyMapView from '../../src/components/NearbyMapView';
+import { colors, spacing, radii } from '../../src/theme';
 
-const THEME_ORANGE = '#F37820';
+const dark = colors.dark;
 
 export default function MapScreen() {
   const router = useRouter();
@@ -40,14 +41,14 @@ export default function MapScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Equipos cercanos</Text>
-        <TouchableOpacity onPress={getCurrentLocation} style={styles.locBtn}><Navigation size={20} color="#fff" /></TouchableOpacity>
+        <TouchableOpacity onPress={getCurrentLocation} style={styles.locBtn}><Navigation size={20} color={dark.surface} /></TouchableOpacity>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterBar} contentContainerStyle={styles.filterContent}>
         <TouchableOpacity style={[styles.filterChip, !selectedCategory && styles.filterActive]} onPress={() => setSelectedCategory(null)}><Text style={[styles.filterText, !selectedCategory && styles.filterTextActive]}>Todos</Text></TouchableOpacity>
         {categories.map((c) => <TouchableOpacity key={c} style={[styles.filterChip, selectedCategory === c && styles.filterActive]} onPress={() => setSelectedCategory(c)}><Text style={[styles.filterText, selectedCategory === c && styles.filterTextActive]}>{c}</Text></TouchableOpacity>)}
       </ScrollView>
       <View style={styles.radiusRow}>
-        <SlidersHorizontal size={16} color="#666" /><Text style={styles.radiusLabel}>Radio: {radius} km</Text>
+        <SlidersHorizontal size={16} color={dark.textSecondary} /><Text style={styles.radiusLabel}>Radio: {radius} km</Text>
         {[5, 10, 20, 50].map((r) => <TouchableOpacity key={r} style={[styles.radiusChip, radius === r && styles.radiusActive]} onPress={() => setRadius(r)}><Text style={[styles.radiusText, radius === r && styles.radiusTextActive]}>{r} km</Text></TouchableOpacity>)}
       </View>
       <NearbyMapView
@@ -57,27 +58,61 @@ export default function MapScreen() {
         onRegionChangeComplete={setRegion}
         onProductPress={(id) => router.push(`/product/${id}`)}
       />
-      {loading && <View style={styles.overlayLoading}><ActivityIndicator color={THEME_ORANGE} /></View>}
+      {loading && <View style={styles.overlayLoading}><ActivityIndicator color={dark.accent} /></View>}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#fff' },
-  title: { fontSize: 18, fontWeight: '700', color: '#1a1a1a' },
-  locBtn: { backgroundColor: THEME_ORANGE, borderRadius: 20, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  filterBar: { maxHeight: 50, backgroundColor: '#fff', paddingVertical: 6 },
-  filterContent: { paddingHorizontal: 12 },
-  filterChip: { backgroundColor: '#f0f0f0', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 6, marginRight: 8 },
-  filterActive: { backgroundColor: THEME_ORANGE },
-  filterText: { fontSize: 12, fontWeight: '600', color: '#555', textTransform: 'capitalize' },
-  filterTextActive: { color: '#fff' },
-  radiusRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', paddingHorizontal: 16, paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#f0f0f0' },
-  radiusLabel: { fontSize: 13, color: '#666', marginLeft: 6, marginRight: 10 },
-  radiusChip: { backgroundColor: '#f5f5f5', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4, marginRight: 6 },
-  radiusActive: { backgroundColor: '#333' },
-  radiusText: { fontSize: 11, color: '#555', fontWeight: '600' },
-  radiusTextActive: { color: '#fff' },
-  overlayLoading: { position: 'absolute', bottom: 20, alignSelf: 'center', backgroundColor: '#fff', borderRadius: 20, padding: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3 },
+  // Mismo lienzo/superficies/acento que Hero y el catálogo — antes esta
+  // pantalla usaba un fondo claro y colores sueltos (#fff, #333, #F37820 a
+  // mano) que no coincidían con ningún tema real de la app ni con el
+  // tema oscuro al que se llega desde "Ver en el mapa" del Hero.
+  container: { flex: 1, backgroundColor: dark.bg },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    backgroundColor: dark.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: dark.border,
+  },
+  title: { fontSize: 18, fontWeight: '700', color: dark.textPrimary },
+  // 44x44: tamaño táctil mínimo recomendado (antes 36x36), para que el
+  // botón de "mi ubicación" sea cómodo de tocar con el pulgar en móvil.
+  locBtn: { backgroundColor: dark.accent, borderRadius: radii.full, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  filterBar: { maxHeight: 50, backgroundColor: dark.surface, paddingVertical: spacing.sm },
+  filterContent: { paddingHorizontal: spacing.md },
+  filterChip: { backgroundColor: dark.surfaceAlt, borderWidth: 1, borderColor: dark.border, borderRadius: radii.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, marginRight: spacing.sm },
+  filterActive: { backgroundColor: dark.accent, borderColor: dark.accent },
+  filterText: { fontSize: 12, fontWeight: '600', color: dark.textSecondary, textTransform: 'capitalize' },
+  // Texto oscuro (no blanco) sobre el acento naranja: mismo criterio que
+  // los CTA del Hero — dark.accent no llega a 4.5:1 con texto blanco.
+  filterTextActive: { color: dark.surface },
+  radiusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: dark.surface,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: dark.border,
+  },
+  radiusLabel: { fontSize: 13, color: dark.textSecondary, marginLeft: spacing.sm, marginRight: spacing.md },
+  radiusChip: { backgroundColor: dark.surfaceAlt, borderWidth: 1, borderColor: dark.border, borderRadius: radii.md, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, marginRight: spacing.xs },
+  radiusActive: { backgroundColor: dark.accent, borderColor: dark.accent },
+  radiusText: { fontSize: 11, color: dark.textSecondary, fontWeight: '600' },
+  radiusTextActive: { color: dark.surface },
+  overlayLoading: {
+    position: 'absolute',
+    bottom: 20,
+    alignSelf: 'center',
+    backgroundColor: dark.surface,
+    borderWidth: 1,
+    borderColor: dark.border,
+    borderRadius: radii.full,
+    padding: spacing.sm,
+  },
 });
