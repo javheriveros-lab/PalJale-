@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiClient } from '../../src/api/client';
 import S3ImagePicker from '../../src/components/S3ImagePicker';
+import MapPicker from '../../src/components/MapPicker';
 import { ArrowLeft, Save } from 'lucide-react-native';
 
 const THEME_ORANGE = '#F37820';
@@ -16,12 +17,39 @@ export default function NewProductScreen() {
   const [category, setCategory] = useState('maquinaria');
   const [transactionType, setTransactionType] = useState<'venta' | 'renta'>('renta');
   const [imageUrl, setImageUrl] = useState('');
+  const [locationCity, setLocationCity] = useState('');
+  const [lat, setLat] = useState<number | null>(null);
+  const [lng, setLng] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
 
+  function handleLocationSelect(selectedLat: number, selectedLng: number, address: string) {
+    setLat(selectedLat);
+    setLng(selectedLng);
+    setLocationCity(address);
+  }
+
   async function handleSave() {
-    if (!title || !price || !imageUrl) { Alert.alert('Error', 'Completa todos los campos e incluye una imagen'); return; }
-    try { setSaving(true); await apiClient('/api/products/', { method: 'POST', body: JSON.stringify({ title, description, category, transaction_type: transactionType, price_mxn: parseFloat(price), image_url: imageUrl }) }); Alert.alert('Éxito', 'Producto publicado', [{ text: 'OK', onPress: () => router.back() }]); }
-    catch (err: any) { Alert.alert('Error', err.message); } finally { setSaving(false); }
+    if (!title || !price || !imageUrl || !lat || !lng) {
+      Alert.alert('Error', 'Completa título, precio, imagen y ubicación');
+      return;
+    }
+    try {
+      setSaving(true);
+      await apiClient('/api/products/', {
+        method: 'POST',
+        body: JSON.stringify({
+          title,
+          description,
+          category,
+          transaction_type: transactionType,
+          price_mxn: parseFloat(price),
+          image_url: imageUrl,
+          lat,
+          lng,
+        }),
+      });
+      Alert.alert('Éxito', 'Producto publicado', [{ text: 'OK', onPress: () => router.back() }]);
+    } catch (err: any) { Alert.alert('Error', err.message); } finally { setSaving(false); }
   }
 
   return (
@@ -34,6 +62,9 @@ export default function NewProductScreen() {
         <Text style={styles.label}>Categoría</Text><View style={styles.chipRow}>{['maquinaria', 'herramientas', 'personal', 'transporte', 'materiales'].map((c) => <TouchableOpacity key={c} style={[styles.chip, category === c && styles.chipActive]} onPress={() => setCategory(c)}><Text style={[styles.chipText, category === c && styles.chipTextActive]}>{c}</Text></TouchableOpacity>)}</View>
         <Text style={styles.label}>Tipo de transacción</Text><View style={styles.chipRow}><TouchableOpacity style={[styles.chip, transactionType === 'renta' && styles.chipActive]} onPress={() => setTransactionType('renta')}><Text style={[styles.chipText, transactionType === 'renta' && styles.chipTextActive]}>Renta</Text></TouchableOpacity><TouchableOpacity style={[styles.chip, transactionType === 'venta' && styles.chipActive]} onPress={() => setTransactionType('venta')}><Text style={[styles.chipText, transactionType === 'venta' && styles.chipTextActive]}>Venta</Text></TouchableOpacity></View>
         <Text style={styles.label}>Precio (MXN)</Text><TextInput style={styles.input} value={price} onChangeText={setPrice} keyboardType="decimal-pad" placeholder="0.00" />
+        <Text style={styles.label}>Ubicación</Text>
+        <MapPicker onLocationSelect={handleLocationSelect} initialLat={lat || undefined} initialLng={lng || undefined} />
+        <TextInput style={[styles.input, { marginTop: 12 }]} value={locationCity} onChangeText={setLocationCity} placeholder="Ciudad / dirección" />
         <TouchableOpacity style={[styles.saveBtn, saving && styles.saveBtnDisabled]} onPress={handleSave} disabled={saving}><Save size={18} color="#fff" /><Text style={styles.saveText}> Publicar producto</Text></TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
