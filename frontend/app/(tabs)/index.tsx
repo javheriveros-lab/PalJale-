@@ -1,10 +1,10 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { View, Text, Pressable, StyleSheet, FlatList, Image, ActivityIndicator, Alert, Platform } from 'react-native';
+import { View, Text, Pressable, StyleSheet, FlatList, Image, ActivityIndicator, Alert, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { apiClient } from '../../src/api/client';
 import { Product, Category, TransactionType } from '../../src/types/models';
-import { Package, Star, MapPin, FileCheck2, Zap } from 'lucide-react-native';
+import { Package, Star, MapPin, FileCheck2, Zap, ChevronRight } from 'lucide-react-native';
 import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 import { useSearch } from '../../src/contexts/SearchContext';
 import Hero from '../../src/components/Hero';
@@ -13,10 +13,17 @@ import PillarsRow, { CategoryCounts } from '../../src/components/PillarsRow';
 const CATEGORIES: Category[] = ['maquinaria', 'herramientas', 'personal', 'transporte', 'materiales'];
 const TRANSACTIONS: TransactionType[] = ['venta', 'renta'];
 const IS_WEB = Platform.OS === 'web';
-// Tarjeta horizontal (foto a la izquierda, info a la derecha): ancho/alto
-// de imagen fijos en vez de aspectRatio o flex-stretch, por la misma razón
-// que en PillarsRow — así la foto nunca "pelea" por alto con el texto.
-const IMAGE_SIZE = IS_WEB ? { width: 200, height: 150 } : { width: 110, height: 110 };
+// Misma lección que en PillarsRow: el catálogo vive dentro del contenedor
+// de WebAppShell, que se limita a 1280px y se centra — si calculáramos el
+// ancho de tarjeta con el ancho crudo de la ventana, en pantallas anchas
+// saldrían tarjetas más grandes de lo que en realidad cabe en la fila.
+const MAX_CONTENT_WIDTH = 1280;
+const CARD_GAP = spacing.md;
+// Alto de imagen fijo (proporción, no aspectRatio) para que cada tarjeta
+// de la rejilla tenga exactamente el mismo alto de foto sin importar el
+// contenido del cuerpo — mismo principio que resolvió la asimetría de
+// PillarsRow.
+const IMAGE_RATIO = 0.75;
 
 // Franja de widgets reales cerca del catálogo (distinta de la del Hero):
 // el mapa de equipos cercanos, el contrato digital en PDF (/api/contracts)
@@ -54,10 +61,16 @@ export default function HomeScreen() {
   const [categoryCounts, setCategoryCounts] = useState<CategoryCounts | null>(null);
   const [catalogTotal, setCatalogTotal] = useState<number | null>(null);
 
-  // Tarjetas horizontales de ancho completo: una por fila, no una rejilla
-  // de columnas (la foto angosta + info al lado ya no cabe bien en 2-6
-  // columnas como antes).
-  const numColumns = 1;
+  // Rejilla de 3 columnas en escritorio ancho, 2 en tablet/escritorio
+  // angosto, 1 en móvil — nunca una sola columna ancha con espacio vacío.
+  const { width } = useWindowDimensions();
+  const numColumns = IS_WEB ? (width >= 1040 ? 3 : width >= 700 ? 2 : 1) : 1;
+  const containerWidth = Math.min(width, MAX_CONTENT_WIDTH);
+  const cardWidth =
+    numColumns > 1
+      ? (containerWidth - spacing.lg * 2 - CARD_GAP * (numColumns - 1)) / numColumns
+      : containerWidth - spacing.lg * 2;
+  const imageHeight = Math.round(cardWidth * IMAGE_RATIO);
 
   const sortedProducts = useMemo(() => {
     if (sortBy === 'precio-asc') return [...products].sort((a, b) => a.price_mxn - b.price_mxn);
@@ -93,37 +106,49 @@ export default function HomeScreen() {
   }, []);
 
   function renderItem({ item }: { item: Product }) {
+    const excerpt = item.description?.trim();
     return (
       <Pressable
         onPress={() => router.push(`/product/${item.id}`)}
         style={({ hovered, pressed }: any) => [
           styles.card,
+          { width: cardWidth },
           IS_WEB && styles.cardWeb,
           IS_WEB && hovered && styles.cardHovered,
           IS_WEB && pressed && styles.cardPressed,
         ]}
       >
         <View style={styles.cardAccent} />
-        <View style={styles.cardRow}>
-          <View style={[styles.imageWrap, IMAGE_SIZE]}>
-            {item.image_url ? (
-              <Image source={{ uri: item.image_url }} style={[styles.image, IMAGE_SIZE]} />
-            ) : (
-              <View style={[styles.image, IMAGE_SIZE, styles.imagePlaceholder]}><Package size={22} color={colors.dark.textSecondary} /></View>
-            )}
-            <View style={styles.typePill}>
-              <Text style={styles.typePillText}>{item.transaction_type} · {item.category}</Text>
-            </View>
-            {item.rating > 0 && (
-              <View style={styles.ratingPill}>
-                <Star size={11} color={colors.dark.accent} fill={colors.dark.accent} />
-                <Text style={styles.ratingText}>{item.rating.toFixed(1)}</Text>
-              </View>
-            )}
+        <View style={[styles.imageWrap, { height: imageHeight }]}>
+          {item.image_url ? (
+            <Image source={{ uri: item.image_url }} style={styles.image} resizeMode="cover" />
+          ) : (
+            <View style={[styles.image, styles.imagePlaceholder]}><Package size={22} color={colors.dark.textSecondary} /></View>
+          )}
+          <View style={styles.typePill}>
+            <Text style={styles.typePillText}>{item.transaction_type} · {item.category}</Text>
           </View>
-          <View style={styles.cardBody}>
-            <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
+          {item.rating > 0 && (
+            <View style={styles.ratingPill}>
+              <Star size={11} color={colors.dark.accent} fill={colors.dark.accent} />
+              <Text style={styles.ratingText}>{item.rating.toFixed(1)}</Text>
+            </View>
+          )}
+        </View>
+        <View style={styles.cardBody}>
+          <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
+          {excerpt ? <Text style={styles.cardExcerpt} numberOfLines={2}>{excerpt}</Text> : null}
+        </View>
+        <View style={styles.cardFooter}>
+          <View>
             <Text style={styles.cardPrice}>${item.price_mxn.toLocaleString()} MXN</Text>
+            {item.deposit_mxn ? (
+              <Text style={styles.cardDeposit}>+ ${item.deposit_mxn.toLocaleString()} depósito</Text>
+            ) : null}
+          </View>
+          <View style={styles.cardCta}>
+            <Text style={styles.cardCtaText}>Ver detalle</Text>
+            <ChevronRight size={13} color={colors.dark.accent} />
           </View>
         </View>
       </Pressable>
@@ -224,10 +249,12 @@ export default function HomeScreen() {
       </View>
       {loading ? <ActivityIndicator style={styles.loader} color={colors.dark.textPrimary} /> : (
         <FlatList
+          key={`grid-${numColumns}`}
           data={sortedProducts}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           numColumns={numColumns}
+          columnWrapperStyle={numColumns > 1 ? styles.row : undefined}
           contentContainerStyle={styles.list}
           ListEmptyComponent={<Text style={styles.empty}>No se encontraron productos</Text>}
         />
@@ -324,13 +351,14 @@ const styles = StyleSheet.create({
   typeTextActive: { color: dark.accent },
   loader: { marginTop: 40 },
   list: { padding: spacing.lg, paddingBottom: 40 },
-  // Tarjeta horizontal de grafito (un tono más clara que el lienzo): foto
-  // fija a la izquierda, info a la derecha — el naranja de marca queda solo
-  // como detalle (tira, borde al pasar el mouse, estrella de rating), nunca
-  // como color de texto chico.
+  row: { gap: CARD_GAP },
+  // Tarjeta vertical de grafito (un tono más clara que el lienzo): foto
+  // arriba con proporción fija, cuerpo con título + extracto, y un pie con
+  // precio + CTA separado por una línea — el naranja de marca queda solo
+  // como detalle (tira, borde al pasar el mouse, CTA), nunca como color de
+  // texto chico.
   card: { backgroundColor: dark.surface, borderRadius: radii.lg, marginBottom: spacing.md, overflow: 'hidden', borderWidth: 1, borderColor: dark.border },
   cardAccent: { height: 3, width: '100%', backgroundColor: dark.accent },
-  cardRow: { flexDirection: 'row', alignItems: 'stretch' },
   cardWeb: {
     ...shadows.sm,
     transitionProperty: 'transform, box-shadow',
@@ -339,17 +367,42 @@ const styles = StyleSheet.create({
   } as any,
   cardHovered: { transform: [{ translateY: -3 }], borderColor: dark.accent, ...shadows.md },
   cardPressed: { transform: [{ scale: 0.98 }] } as any,
-  // IMAGE_SIZE (ancho y alto fijos, arriba) se aplica encima de esta base —
-  // así la foto nunca estira la fila al alto del texto ni al revés.
-  imageWrap: { position: 'relative' },
-  image: { backgroundColor: dark.surfaceAlt },
+  // El alto se fija en línea (IMAGE_RATIO × ancho de tarjeta) — nunca
+  // aspectRatio ni flex-stretch, por la misma razón que en PillarsRow.
+  imageWrap: { position: 'relative', width: '100%' },
+  image: { width: '100%', height: '100%', backgroundColor: dark.surfaceAlt },
   imagePlaceholder: { alignItems: 'center', justifyContent: 'center' },
   typePill: { position: 'absolute', top: spacing.sm, left: spacing.sm, backgroundColor: 'rgba(21,17,13,0.78)', borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: 3 },
   typePillText: { fontSize: 10, fontWeight: '700', color: dark.accent, textTransform: 'uppercase', letterSpacing: 0.3 },
   ratingPill: { position: 'absolute', top: spacing.sm, right: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(21,17,13,0.78)', borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: 3 },
   ratingText: { fontSize: 11, fontWeight: '700', color: dark.textPrimary },
-  cardBody: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  cardBody: { paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.sm },
   cardTitle: { fontSize: 14, fontWeight: '600', color: dark.textPrimary, lineHeight: 18 },
-  cardPrice: { fontSize: 18, fontFamily: fonts.displayBold, color: dark.textPrimary, marginTop: spacing.sm, fontVariant: ['tabular-nums'] },
+  cardExcerpt: { fontSize: 12.5, color: dark.textSecondary, lineHeight: 17, marginTop: spacing.xs },
+  cardFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: dark.border,
+  },
+  cardPrice: { fontSize: 17, fontFamily: fonts.displayBold, color: dark.textPrimary, fontVariant: ['tabular-nums'] },
+  cardDeposit: { fontSize: 11, color: dark.textSecondary, marginTop: 2 },
+  cardCta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: dark.surfaceAlt,
+    borderWidth: 1,
+    borderColor: dark.border,
+    borderRadius: radii.full,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+  },
+  cardCtaText: { fontSize: 12, fontWeight: '700', color: dark.accent },
   empty: { textAlign: 'center', color: dark.textSecondary, marginTop: 40 },
 });
