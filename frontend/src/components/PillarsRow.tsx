@@ -8,6 +8,14 @@ const dark = colors.dark;
 const GAP = spacing.md;
 const CONTAINER_PADDING = spacing.lg;
 
+// Debe coincidir con el maxWidth de contentInner en WebAppShell.tsx: ese
+// contenedor centra y recorta el contenido a 1280px en monitores anchos,
+// así que el ancho real disponible para esta fila NUNCA es el ancho total
+// de la ventana. Calcular el tamaño de tarjeta con el ancho de ventana
+// completo (en vez de este tope) producía tarjetas más anchas que el
+// contenedor real y la fila terminaba envolviendo a 2-3 líneas.
+const MAX_CONTENT_WIDTH = 1280;
+
 export type CategoryCounts = Record<string, { count: number; min_price_mxn: number | null }>;
 
 // Los 5 pilares reales del catálogo. "Transporte" es una categoría real del
@@ -55,7 +63,8 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
   // PHOTO_RATIO > 1 = foto más alta que ancha ("alargada", como una
   // columna/pilar) — es la forma la que jerarquiza visualmente los 5
   // pilares, no el tamaño (los 5 comparten exactamente el mismo estilo).
-  const tileWidth = (width - CONTAINER_PADDING * 2 - GAP * (columns - 1)) / columns;
+  const containerWidth = Math.min(width, MAX_CONTENT_WIDTH);
+  const tileWidth = (containerWidth - CONTAINER_PADDING * 2 - GAP * (columns - 1)) / columns;
   const photoHeight = tileWidth * PHOTO_RATIO;
   const cardHeight = photoHeight + BODY_HEIGHT;
 
