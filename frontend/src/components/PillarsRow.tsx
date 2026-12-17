@@ -26,6 +26,10 @@ const PILLARS: { category: Category; label: string; description: string; unitWor
 // igual para las 5, sin depender de que el grid/flex "adivine" la altura.
 const BODY_HEIGHT = 74;
 
+// Foto alargada (más alta que ancha) para que los 5 pilares se lean como
+// columnas, no como tarjetas de producto estándar.
+const PHOTO_RATIO = 1.35;
+
 interface Props {
   selected: Category | null;
   onSelectCategory: (category: Category) => void;
@@ -45,8 +49,11 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
   // las 5 imágenes; en la práctica una tarjeta (Personal) salía más alta
   // que las demás y su etiqueta quedaba fuera del panel gris. Con un alto
   // fijo (fotoHeight + BODY_HEIGHT) no hay forma de que varíen entre sí.
+  // PHOTO_RATIO > 1 = foto más alta que ancha ("alargada", como una
+  // columna/pilar) — es la forma la que jerarquiza visualmente los 5
+  // pilares, no el tamaño (los 5 comparten exactamente el mismo estilo).
   const tileWidth = (width - CONTAINER_PADDING * 2 - GAP * (columns - 1)) / columns;
-  const photoHeight = tileWidth * (3 / 4);
+  const photoHeight = tileWidth * PHOTO_RATIO;
   const cardHeight = photoHeight + BODY_HEIGHT;
 
   return (
