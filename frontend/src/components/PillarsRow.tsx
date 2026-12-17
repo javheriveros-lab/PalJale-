@@ -40,7 +40,10 @@ interface Props {
 
 export default function PillarsRow({ selected, onSelectCategory, onSeeAll, counts, total }: Props) {
   const { width } = useWindowDimensions();
-  const columns = width >= 980 ? 5 : width >= 560 ? 3 : 2;
+  // Los 5 pilares siempre van en una sola hilera, en cualquier ancho de
+  // pantalla (antes caían a 3 o 2 columnas por debajo de 980px) — la
+  // tarjeta angosta y alargada resultante refuerza el look de "columna".
+  const columns = PILLARS.length;
 
   // Ancho y alto de cada tarjeta calculados en px, exactos, para web y
   // nativo por igual — nada de CSS Grid ni de flex "stretch" adivinando el
