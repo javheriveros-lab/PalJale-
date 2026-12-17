@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, Image, Pressable, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { colors, spacing, radii, shadows, fonts } from '../theme';
 import { Category } from '../types/models';
@@ -29,6 +29,20 @@ const PILLARS: { category: Category; label: string; description: string; unitWor
   { category: 'materiales', label: 'Materiales', description: 'Para toda la obra', unitWord: 'productos', image: require('../../assets/images/categories/materiales-cemento-arena-grava.jpg') },
 ];
 
+// Mismas subcategorías reales que antes vivían en SubcategoryGrid (ahora
+// retirado): aquí solo se usan como etiquetas de una lista horizontal, no
+// como filtro independiente — el backend no tiene un campo "subcategoría",
+// así que un clic en cualquiera de estas píldoras filtra por la categoría
+// real del pilar (igual que tocar el pilar), nunca una categoría inventada.
+const SUBCATEGORIES: Partial<Record<Category, string[]>> = {
+  maquinaria: ['Camiones', 'Excavadoras y más', 'Plantas de concreto', 'Taladradoras y perforadoras', 'Andamios', 'Bulldozers', 'Compactadoras'],
+  herramientas: ['Demolición', 'Equipo de seguridad', 'Herramienta eléctrica', 'Medición y precisión', 'Herramienta manual'],
+  personal: ['Ingenieros', 'Arquitectos', 'Electricista', 'Maquinistas', 'Soldadores y cerrajeros', 'Albañiles', 'Carpinteros', 'Plomeros', 'Trabajos en alturas', 'Ayudante general'],
+  materiales: ['Paneles y tablarroca', 'Tubos y conexiones', 'Pisos y terminados', 'Material eléctrico e hidráulico', 'Cemento, arena y grava', 'Ladrillo, bloque y madera', 'Impermeabilizantes y pinturas'],
+  // "transporte" no tiene subcategorías reales todavía (categoría nueva, sin
+  // publicaciones reales aún) — se omite a propósito, no se inventa ninguna.
+};
+
 // Alto fijo del cuerpo (etiqueta + descripción + conteo) en px: con esto el
 // alto total de la tarjeta queda 100% determinista (photoHeight + BODY_HEIGHT),
 // igual para las 5, sin depender de que el grid/flex "adivine" la altura.
@@ -37,6 +51,15 @@ const BODY_HEIGHT = 74;
 // Foto alargada (más alta que ancha) para que los 5 pilares se lean como
 // columnas, no como tarjetas de producto estándar.
 const PHOTO_RATIO = 1.35;
+
+// Alto máximo reservado para la barra de subcategorías (colapsa a 0 cuando
+// no hay ninguna activa) — animado por CSS, nunca por mount/unmount brusco,
+// para que aparecer/desaparecer no "brinque" ni desplace el resto de golpe.
+const BAR_MAX_HEIGHT = 120;
+// Demora antes de cerrar al salir de un pilar o píldora: si el cursor va
+// del pilar hacia la barra de abajo, este margen evita que se cierre a
+// medio camino (el mismo patrón que cualquier menú de hover).
+const CLOSE_DELAY_MS = 150;
 
 interface Props {
   selected: Category | null;
@@ -68,6 +91,35 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
   const photoHeight = tileWidth * PHOTO_RATIO;
   const cardHeight = photoHeight + BODY_HEIGHT;
 
+  // Categoría "en preview" por hover/foco — independiente de la categoría
+  // realmente seleccionada (selected, que viene del padre y filtra el
+  // catálogo). Si no hay preview activo, se muestra la barra de la
+  // categoría seleccionada (si tiene subcategorías); así tocar un pilar en
+  // móvil (sin hover) también deja visible su lista horizontal.
+  const [previewCategory, setPreviewCategory] = useState<Category | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  }, []);
+
+  const openPreview = useCallback((category: Category) => {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+    setPreviewCategory(category);
+  }, []);
+
+  const scheduleClosePreview = useCallback(() => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setPreviewCategory(null), CLOSE_DELAY_MS);
+  }, []);
+
+  const displayCategory = previewCategory ?? selected;
+  const subcats = displayCategory ? SUBCATEGORIES[displayCategory] ?? [] : [];
+  const barOpen = subcats.length > 0;
+
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
@@ -90,7 +142,14 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
           return (
             <Pressable
               key={pillar.category}
-              onPress={() => onSelectCategory(pillar.category)}
+              onPress={() => {
+                onSelectCategory(pillar.category);
+                openPreview(pillar.category);
+              }}
+              onHoverIn={() => openPreview(pillar.category)}
+              onHoverOut={scheduleClosePreview}
+              onFocus={() => openPreview(pillar.category)}
+              onBlur={scheduleClosePreview}
               style={({ pressed }: any) => [
                 { width: tileWidth },
                 styles.tile,
@@ -133,6 +192,33 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
             </Pressable>
           );
         })}
+      </View>
+      {/* Barra horizontal de subcategorías: nunca se desmonta de golpe, solo
+          colapsa su alto máximo a 0 y se desvanece — así no "brinca" ni
+          desplaza el resto de la página de un tirón al aparecer/ocultarse. */}
+      <View
+        style={[styles.subcatBar, { maxHeight: barOpen ? BAR_MAX_HEIGHT : 0, opacity: barOpen ? 1 : 0 }]}
+        pointerEvents={barOpen ? 'auto' : 'none'}
+      >
+        <View style={styles.subcatPills}>
+          {displayCategory && subcats.map((label) => (
+            <Pressable
+              key={label}
+              onPress={() => onSelectCategory(displayCategory)}
+              onHoverIn={() => openPreview(displayCategory)}
+              onHoverOut={scheduleClosePreview}
+              onFocus={() => openPreview(displayCategory)}
+              onBlur={scheduleClosePreview}
+              style={({ hovered, pressed }: any) => [
+                styles.subcatPill,
+                IS_WEB && hovered && styles.subcatPillHovered,
+                pressed && styles.subcatPillPressed,
+              ]}
+            >
+              <Text style={styles.subcatPillText}>{label}</Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -191,4 +277,37 @@ const styles = StyleSheet.create({
   labelActive: { color: dark.accent },
   description: { fontSize: 11, color: dark.textSecondary, textAlign: 'center', marginTop: 1 },
   caption: { fontSize: 11, color: dark.textMuted, textAlign: 'center', marginTop: 3, fontWeight: '600' },
+  // overflow:hidden + maxHeight/opacity animados (inline, arriba): la barra
+  // existe siempre en el árbol, solo colapsa visualmente — evita el salto
+  // brusco de un mount/unmount condicional.
+  subcatBar: {
+    overflow: 'hidden',
+    paddingHorizontal: CONTAINER_PADDING,
+    transitionProperty: 'max-height, opacity',
+    transitionDuration: '200ms',
+    transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
+  } as any,
+  subcatPills: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xs,
+  },
+  // Fondo sólido de alto contraste (dark.surfaceAlt, un tono más claro que
+  // el lienzo) — nunca una capa translúcida sobre el fondo oscuro, para que
+  // el texto siempre se lea con contraste garantizado.
+  subcatPill: {
+    backgroundColor: dark.surfaceAlt,
+    borderWidth: 1,
+    borderColor: dark.border,
+    borderRadius: radii.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    transitionProperty: 'border-color, background-color',
+    transitionDuration: '140ms',
+  } as any,
+  subcatPillHovered: { borderColor: dark.accent, backgroundColor: dark.surface },
+  subcatPillPressed: { opacity: 0.7 } as any,
+  subcatPillText: { fontSize: 12.5, fontWeight: '600', color: dark.textPrimary },
 });

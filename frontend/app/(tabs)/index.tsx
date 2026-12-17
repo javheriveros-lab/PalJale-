@@ -9,7 +9,6 @@ import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 import { useSearch } from '../../src/contexts/SearchContext';
 import Hero from '../../src/components/Hero';
 import PillarsRow, { CategoryCounts } from '../../src/components/PillarsRow';
-import SubcategoryGrid from '../../src/components/SubcategoryGrid';
 
 const CATEGORIES: Category[] = ['maquinaria', 'herramientas', 'personal', 'transporte', 'materiales'];
 const TRANSACTIONS: TransactionType[] = ['venta', 'renta'];
@@ -141,7 +140,6 @@ export default function HomeScreen() {
         counts={categoryCounts}
         total={catalogTotal}
       />
-      <SubcategoryGrid category={category} onSelectCategory={setCategory} />
       <View style={styles.catalogSection}>
         <View style={styles.trustRow}>
           {CATALOG_TRUST_ITEMS.map(({ icon: Icon, label }) => (

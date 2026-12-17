@@ -152,9 +152,9 @@ const styles = StyleSheet.create({
   heroDesktopCap: { maxHeight: 600 },
   heroImage: { resizeMode: 'cover' },
   // paddingHorizontal: spacing.lg en ambos — el mismo inset que usan
-  // PillarsRow/SubcategoryGrid/catalogSection debajo, para que el título
-  // del Hero y los encabezados de las secciones queden alineados en el
-  // mismo borde izquierdo (antes el Hero usaba xl/xxxl y se veía corrido).
+  // PillarsRow/catalogSection debajo, para que el título del Hero y los
+  // encabezados de las secciones queden alineados en el mismo borde
+  // izquierdo (antes el Hero usaba xl/xxxl y se veía corrido).
   heroContent: { paddingHorizontal: spacing.lg, paddingVertical: spacing.xl, maxWidth: 640 },
   heroContentDesktop: { paddingHorizontal: spacing.lg, paddingVertical: spacing.xxxl, maxWidth: 560 },
   heroTitle: {
