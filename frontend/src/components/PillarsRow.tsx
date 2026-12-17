@@ -29,19 +29,70 @@ const PILLARS: { category: Category; label: string; description: string; unitWor
   { category: 'materiales', label: 'Materiales', description: 'Para toda la obra', unitWord: 'productos', image: require('../../assets/images/categories/materiales-cemento-arena-grava.jpg') },
 ];
 
+type Subcat = { label: string; image: any };
+
 // Mismas subcategorías reales que antes vivían en SubcategoryGrid (ahora
-// retirado): aquí solo se usan como etiquetas de una lista horizontal, no
-// como filtro independiente — el backend no tiene un campo "subcategoría",
-// así que un clic en cualquiera de estas píldoras filtra por la categoría
-// real del pilar (igual que tocar el pilar), nunca una categoría inventada.
-const SUBCATEGORIES: Partial<Record<Category, string[]>> = {
-  maquinaria: ['Camiones', 'Excavadoras y más', 'Plantas de concreto', 'Taladradoras y perforadoras', 'Andamios', 'Bulldozers', 'Compactadoras'],
-  herramientas: ['Demolición', 'Equipo de seguridad', 'Herramienta eléctrica', 'Medición y precisión', 'Herramienta manual'],
-  personal: ['Ingenieros', 'Arquitectos', 'Electricista', 'Maquinistas', 'Soldadores y cerrajeros', 'Albañiles', 'Carpinteros', 'Plomeros', 'Trabajos en alturas', 'Ayudante general'],
-  materiales: ['Paneles y tablarroca', 'Tubos y conexiones', 'Pisos y terminados', 'Material eléctrico e hidráulico', 'Cemento, arena y grava', 'Ladrillo, bloque y madera', 'Impermeabilizantes y pinturas'],
-  // "transporte" no tiene subcategorías reales todavía (categoría nueva, sin
-  // publicaciones reales aún) — se omite a propósito, no se inventa ninguna.
+// retirado), cada una con su foto real de catálogo — el backend no tiene un
+// campo "subcategoría", así que un clic en cualquiera de estos círculos
+// filtra por la categoría real del pilar (igual que tocar el pilar), nunca
+// una categoría inventada. "Camiones" se quitó de Maquinaria: esa foto
+// (maquinaria-camiones.jpg) es en realidad de transporte de carga, no de
+// maquinaria pesada propia.
+const SUBCATEGORIES: Partial<Record<Category, Subcat[]>> = {
+  maquinaria: [
+    { label: 'Excavadoras y más', image: require('../../assets/images/categories/maquinaria-excavadoras.jpg') },
+    { label: 'Plantas de concreto', image: require('../../assets/images/categories/maquinaria-plantas-concreto.jpg') },
+    { label: 'Taladradoras y perforadoras', image: require('../../assets/images/categories/maquinaria-taladradoras-perforadoras.jpg') },
+    { label: 'Andamios', image: require('../../assets/images/categories/maquinaria-andamios.jpg') },
+    { label: 'Bulldozers', image: require('../../assets/images/categories/maquinaria-bulldozers.jpg') },
+    { label: 'Compactadoras', image: require('../../assets/images/categories/maquinaria-compactadoras.jpg') },
+  ],
+  herramientas: [
+    { label: 'Demolición', image: require('../../assets/images/categories/herramientas-demolicion.jpg') },
+    { label: 'Equipo de seguridad', image: require('../../assets/images/categories/herramientas-equipo-seguridad.jpg') },
+    { label: 'Herramienta eléctrica', image: require('../../assets/images/categories/herramientas-herramienta-electrica.jpg') },
+    { label: 'Medición y precisión', image: require('../../assets/images/categories/herramientas-medicion-precision.jpg') },
+    { label: 'Herramienta manual', image: require('../../assets/images/categories/herramientas-herramienta-manual.jpg') },
+  ],
+  personal: [
+    { label: 'Ingenieros', image: require('../../assets/images/categories/personal-ingenieros.jpg') },
+    { label: 'Arquitectos', image: require('../../assets/images/categories/personal-arquitectos.jpg') },
+    { label: 'Electricista', image: require('../../assets/images/categories/personal-electricista.jpg') },
+    { label: 'Maquinistas', image: require('../../assets/images/categories/personal-maquinistas.jpg') },
+    { label: 'Soldadores y cerrajeros', image: require('../../assets/images/categories/personal-soldadores-cerrajeros.jpg') },
+    { label: 'Albañiles', image: require('../../assets/images/categories/personal-albaniles.jpg') },
+    { label: 'Carpinteros', image: require('../../assets/images/categories/personal-carpinteros.jpg') },
+    { label: 'Plomeros', image: require('../../assets/images/categories/personal-plomeros.jpg') },
+    { label: 'Trabajos en alturas', image: require('../../assets/images/categories/personal-trabajos-alturas.jpg') },
+    { label: 'Ayudante general', image: require('../../assets/images/categories/personal-ayudante-general.jpg') },
+  ],
+  // "Transporte" es una categoría nueva sin fotos propias por subcategoría
+  // todavía: en vez de dejarlo sin subcategorías o inventar fotos que no
+  // existen, las 6 reutilizan la única foto real de transporte del
+  // proyecto (el camión que antes vivía, mal clasificado, bajo
+  // "Maquinaria > Camiones") — un asset real y consistente, no uno
+  // generado ni uno que prometa un vehículo distinto por cada etiqueta.
+  transporte: [
+    { label: 'Camiones de volteo', image: require('../../assets/images/categories/maquinaria-camiones.jpg') },
+    { label: 'Plataformas y góndolas', image: require('../../assets/images/categories/maquinaria-camiones.jpg') },
+    { label: 'Grúas y maniobras', image: require('../../assets/images/categories/maquinaria-camiones.jpg') },
+    { label: 'Carga y materiales', image: require('../../assets/images/categories/maquinaria-camiones.jpg') },
+    { label: 'Pipas y agua', image: require('../../assets/images/categories/maquinaria-camiones.jpg') },
+    { label: 'Fletes locales', image: require('../../assets/images/categories/maquinaria-camiones.jpg') },
+  ],
+  materiales: [
+    { label: 'Paneles y tablarroca', image: require('../../assets/images/categories/materiales-paneles-tablarroca.jpg') },
+    { label: 'Tubos y conexiones', image: require('../../assets/images/categories/materiales-tubos-conexiones.jpg') },
+    { label: 'Pisos y terminados', image: require('../../assets/images/categories/materiales-pisos-terminados.jpg') },
+    { label: 'Material eléctrico e hidráulico', image: require('../../assets/images/categories/materiales-electrico-hidraulico.jpg') },
+    { label: 'Cemento, arena y grava', image: require('../../assets/images/categories/materiales-cemento-arena-grava.jpg') },
+    { label: 'Ladrillo, bloque y madera', image: require('../../assets/images/categories/materiales-ladrillo-bloque-madera.jpg') },
+    { label: 'Impermeabilizantes y pinturas', image: require('../../assets/images/categories/materiales-impermeabilizantes-pinturas.jpg') },
+  ],
 };
+
+// Círculo con imagen adentro (estilo "historias"), nombre debajo.
+const CIRCLE_SIZE = 64;
 
 // Alto fijo del cuerpo (etiqueta + descripción + conteo) en px: con esto el
 // alto total de la tarjeta queda 100% determinista (photoHeight + BODY_HEIGHT),
@@ -55,7 +106,10 @@ const PHOTO_RATIO = 1.35;
 // Alto máximo reservado para la barra de subcategorías (colapsa a 0 cuando
 // no hay ninguna activa) — animado por CSS, nunca por mount/unmount brusco,
 // para que aparecer/desaparecer no "brinque" ni desplace el resto de golpe.
-const BAR_MAX_HEIGHT = 120;
+// Generoso a propósito: con círculo + nombre de 2 líneas cada ítem mide
+// ~110px de alto, y en móvil angosto personal (10 subcategorías) puede
+// envolver a 3-4 filas — este tope nunca debe recortar esas filas.
+const BAR_MAX_HEIGHT = 480;
 // Demora antes de cerrar al salir de un pilar o píldora: si el cursor va
 // del pilar hacia la barra de abajo, este margen evita que se cierre a
 // medio camino (el mismo patrón que cualquier menú de hover).
@@ -200,22 +254,25 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
         style={[styles.subcatBar, { maxHeight: barOpen ? BAR_MAX_HEIGHT : 0, opacity: barOpen ? 1 : 0 }]}
         pointerEvents={barOpen ? 'auto' : 'none'}
       >
-        <View style={styles.subcatPills}>
-          {displayCategory && subcats.map((label) => (
+        <View style={styles.subcatList}>
+          {displayCategory && subcats.map((subcat) => (
             <Pressable
-              key={label}
+              key={subcat.label}
               onPress={() => onSelectCategory(displayCategory)}
               onHoverIn={() => openPreview(displayCategory)}
               onHoverOut={scheduleClosePreview}
               onFocus={() => openPreview(displayCategory)}
               onBlur={scheduleClosePreview}
-              style={({ hovered, pressed }: any) => [
-                styles.subcatPill,
-                IS_WEB && hovered && styles.subcatPillHovered,
-                pressed && styles.subcatPillPressed,
-              ]}
+              style={({ pressed }: any) => [styles.subcatItem, pressed && styles.subcatItemPressed]}
             >
-              <Text style={styles.subcatPillText}>{label}</Text>
+              {({ hovered }: any) => (
+                <>
+                  <View style={[styles.subcatCircle, IS_WEB && hovered && styles.subcatCircleHovered]}>
+                    <Image source={subcat.image} style={styles.subcatImage} resizeMode="cover" />
+                  </View>
+                  <Text style={styles.subcatLabel} numberOfLines={2}>{subcat.label}</Text>
+                </>
+              )}
             </Pressable>
           ))}
         </View>
@@ -287,27 +344,45 @@ const styles = StyleSheet.create({
     transitionDuration: '200ms',
     transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
   } as any,
-  subcatPills: {
+  subcatList: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: spacing.md,
     paddingTop: spacing.md,
-    paddingBottom: spacing.xs,
+    paddingBottom: spacing.sm,
   },
-  // Fondo sólido de alto contraste (dark.surfaceAlt, un tono más claro que
-  // el lienzo) — nunca una capa translúcida sobre el fondo oscuro, para que
-  // el texto siempre se lea con contraste garantizado.
-  subcatPill: {
-    backgroundColor: dark.surfaceAlt,
-    borderWidth: 1,
-    borderColor: dark.border,
-    borderRadius: radii.full,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    transitionProperty: 'border-color, background-color',
+  // Círculo + nombre debajo (estilo "historias"): cada ítem reserva un
+  // ancho fijo un poco mayor que el círculo para que la etiqueta de dos
+  // líneas no se corte ni empuje a sus vecinos.
+  subcatItem: {
+    width: CIRCLE_SIZE + 24,
+    alignItems: 'center',
+    transitionProperty: 'transform',
     transitionDuration: '140ms',
   } as any,
-  subcatPillHovered: { borderColor: dark.accent, backgroundColor: dark.surface },
-  subcatPillPressed: { opacity: 0.7 } as any,
-  subcatPillText: { fontSize: 12.5, fontWeight: '600', color: dark.textPrimary },
+  subcatItemPressed: { transform: [{ scale: 0.95 }] } as any,
+  // Fondo sólido de alto contraste (dark.surfaceAlt, un tono más claro que
+  // el lienzo) detrás de la imagen — nunca una capa translúcida, para que
+  // el marco se lea limpio incluso mientras la foto carga.
+  subcatCircle: {
+    width: CIRCLE_SIZE,
+    height: CIRCLE_SIZE,
+    borderRadius: CIRCLE_SIZE / 2,
+    overflow: 'hidden',
+    backgroundColor: dark.surfaceAlt,
+    borderWidth: 1.5,
+    borderColor: dark.border,
+    transitionProperty: 'border-color',
+    transitionDuration: '140ms',
+  } as any,
+  subcatCircleHovered: { borderColor: dark.accent },
+  subcatImage: { width: CIRCLE_SIZE, height: CIRCLE_SIZE },
+  subcatLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: dark.textPrimary,
+    textAlign: 'center',
+    marginTop: spacing.xs,
+    lineHeight: 13,
+  },
 });
