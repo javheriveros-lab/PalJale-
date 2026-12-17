@@ -51,6 +51,19 @@ export default function Hero({ onExplore, onSecondary }: Props) {
           end={isDesktop ? { x: 1, y: 0 } : { x: 0, y: 1 }}
           style={StyleSheet.absoluteFill}
         />
+        {/* Degradado vertical adicional: el degradado horizontal de arriba solo
+            oscurece el lado izquierdo (donde va el texto) en escritorio, así
+            que el borde inferior derecho de la foto quedaba sin oscurecer y
+            chocaba de golpe contra el fondo oscuro de Pilares del sector —
+            esta capa funde la base de la foto a dark.bg sin importar el lado. */}
+        <LinearGradient
+          colors={['transparent', 'transparent', dark.bg]}
+          locations={[0, 0.8, 1]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
         {IS_WEB && <View style={driftLayerWeb} pointerEvents="none" />}
         <View style={[styles.heroContent, isDesktop && styles.heroContentDesktop]}>
           <Text style={[styles.heroTitle, isDesktop && styles.heroTitleDesktop]}>
@@ -138,8 +151,12 @@ const styles = StyleSheet.create({
   hero: { width: '100%', justifyContent: 'center', backgroundColor: dark.surface },
   heroDesktopCap: { maxHeight: 600 },
   heroImage: { resizeMode: 'cover' },
-  heroContent: { padding: spacing.xl, maxWidth: 640 },
-  heroContentDesktop: { paddingHorizontal: spacing.xxxl, maxWidth: 560 },
+  // paddingHorizontal: spacing.lg en ambos — el mismo inset que usan
+  // PillarsRow/SubcategoryGrid/catalogSection debajo, para que el título
+  // del Hero y los encabezados de las secciones queden alineados en el
+  // mismo borde izquierdo (antes el Hero usaba xl/xxxl y se veía corrido).
+  heroContent: { paddingHorizontal: spacing.lg, paddingVertical: spacing.xl, maxWidth: 640 },
+  heroContentDesktop: { paddingHorizontal: spacing.lg, paddingVertical: spacing.xxxl, maxWidth: 560 },
   heroTitle: {
     color: dark.textPrimary,
     fontFamily: fonts.displayBold,

@@ -13,13 +13,18 @@ export type CategoryCounts = Record<string, { count: number; min_price_mxn: numb
 // Los 5 pilares reales del catálogo. "Transporte" es una categoría real del
 // backend (Category la admite y /api/products la filtra igual que las
 // demás) — no una casilla decorativa sin función detrás.
-const PILLARS: { category: Category; label: string; tag?: string; unitWord: string; image: any }[] = [
-  { category: 'maquinaria', label: 'Maquinaria', tag: 'Pesada y compacta', unitWord: 'equipos', image: require('../../assets/images/categories/maquinaria-excavadoras.jpg') },
-  { category: 'herramientas', label: 'Herramientas', unitWord: 'equipos', image: require('../../assets/images/categories/herramientas-herramienta-electrica.jpg') },
-  { category: 'personal', label: 'Personal', unitWord: 'profesionales', image: require('../../assets/images/categories/personal-ingenieros.jpg') },
-  { category: 'transporte', label: 'Transporte', unitWord: 'unidades', image: require('../../assets/images/categories/maquinaria-camiones.jpg') },
-  { category: 'materiales', label: 'Materiales', unitWord: 'productos', image: require('../../assets/images/categories/materiales-cemento-arena-grava.jpg') },
+const PILLARS: { category: Category; label: string; description: string; unitWord: string; image: any }[] = [
+  { category: 'maquinaria', label: 'Maquinaria', description: 'Pesada y compacta', unitWord: 'equipos', image: require('../../assets/images/categories/maquinaria-excavadoras.jpg') },
+  { category: 'herramientas', label: 'Herramientas', description: 'Eléctrica y manual', unitWord: 'equipos', image: require('../../assets/images/categories/herramientas-herramienta-electrica.jpg') },
+  { category: 'personal', label: 'Personal', description: 'Oficios y operadores', unitWord: 'profesionales', image: require('../../assets/images/categories/personal-ingenieros.jpg') },
+  { category: 'transporte', label: 'Transporte', description: 'Carga y traslado', unitWord: 'unidades', image: require('../../assets/images/categories/maquinaria-camiones.jpg') },
+  { category: 'materiales', label: 'Materiales', description: 'Para toda la obra', unitWord: 'productos', image: require('../../assets/images/categories/materiales-cemento-arena-grava.jpg') },
 ];
+
+// Alto fijo del cuerpo (etiqueta + descripción + conteo) en px: con esto el
+// alto total de la tarjeta queda 100% determinista (photoHeight + BODY_HEIGHT),
+// igual para las 5, sin depender de que el grid/flex "adivine" la altura.
+const BODY_HEIGHT = 74;
 
 interface Props {
   selected: Category | null;
@@ -33,19 +38,16 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
   const { width } = useWindowDimensions();
   const columns = width >= 980 ? 5 : width >= 560 ? 3 : 2;
 
-  // En web se usa CSS Grid real (grid-template-columns + items-stretch):
-  // es lo único que garantiza las 5 columnas en una sola hilera con el
-  // mismo alto exacto en cada tarjeta. El flexBasis en porcentaje + gap
-  // que había antes no cuadraba (20% × 5 + 4 gaps > 100%), así que el
-  // último pilar se iba a una segunda línea y se veía "estirado".
-  // En nativo (sin CSS Grid) se calcula el ancho exacto en px para evitar
-  // el mismo problema de redondeo con flexBasis + gap.
-  const rowStyle = IS_WEB
-    ? ([styles.row, { display: 'grid', gridTemplateColumns: `repeat(${columns}, 1fr)` }] as any)
-    : styles.row;
-  const nativeTileWidth = !IS_WEB
-    ? (width - CONTAINER_PADDING * 2 - GAP * (columns - 1)) / columns
-    : undefined;
+  // Ancho y alto de cada tarjeta calculados en px, exactos, para web y
+  // nativo por igual — nada de CSS Grid ni de flex "stretch" adivinando el
+  // alto. Antes el grid dependía de que el alto de la fila se calculara
+  // igual para las 5 celdas y de que aspectRatio se resolviera igual en
+  // las 5 imágenes; en la práctica una tarjeta (Personal) salía más alta
+  // que las demás y su etiqueta quedaba fuera del panel gris. Con un alto
+  // fijo (fotoHeight + BODY_HEIGHT) no hay forma de que varíen entre sí.
+  const tileWidth = (width - CONTAINER_PADDING * 2 - GAP * (columns - 1)) / columns;
+  const photoHeight = tileWidth * (3 / 4);
+  const cardHeight = photoHeight + BODY_HEIGHT;
 
   return (
     <View style={styles.container}>
@@ -62,7 +64,7 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
           </Pressable>
         )}
       </View>
-      <View style={rowStyle}>
+      <View style={styles.row}>
         {PILLARS.map((pillar) => {
           const active = selected === pillar.category;
           const stat = counts?.[pillar.category];
@@ -71,30 +73,28 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
               key={pillar.category}
               onPress={() => onSelectCategory(pillar.category)}
               style={({ pressed }: any) => [
+                { width: tileWidth },
                 styles.tile,
-                !IS_WEB && { width: nativeTileWidth },
                 pressed && styles.tilePressed,
               ]}
             >
               {({ hovered }: any) => (
                 <View style={[
                   styles.card,
+                  { height: cardHeight },
                   active && styles.cardActive,
                   IS_WEB && hovered && !active && styles.cardHovered,
                 ]}>
-                  <View style={styles.photoWrap}>
-                    <Image source={pillar.image} style={styles.photo} resizeMode="cover" />
-                    {pillar.tag && (
-                      <View style={styles.tag}>
-                        <Text style={styles.tagText}>{pillar.tag.toUpperCase()}</Text>
-                      </View>
-                    )}
-                  </View>
-                  {/* flex:1 + justifyContent:center absorbe cualquier diferencia de
-                      ancho de texto entre pilares sin cambiar el alto de la foto ni
-                      el alto total de la tarjeta (que ya es uniforme por el grid). */}
+                  {/* Nada de texto sobre la foto: toda la etiqueta y la
+                      descripción viven en el panel sólido de abajo, para que
+                      siempre tengan contraste garantizado. */}
+                  <Image source={pillar.image} style={[styles.photo, { height: photoHeight }]} resizeMode="cover" />
+                  {/* Alto fijo (BODY_HEIGHT), no flex:1 — así el reparto entre
+                      foto y panel gris es idéntico en las 5 tarjetas sin
+                      depender de que el motor de layout "adivine" el alto. */}
                   <View style={styles.body}>
-                    <Text style={[styles.label, active && styles.labelActive]}>{pillar.label}</Text>
+                    <Text style={[styles.label, active && styles.labelActive]} numberOfLines={1}>{pillar.label}</Text>
+                    <Text style={styles.description} numberOfLines={1}>{pillar.description}</Text>
                     {/* Conteo real calculado en el backend (no cifras de ejemplo) — si
                         aún no cargó o la categoría no tiene productos, no se muestra
                         un número inventado para rellenar el hueco. */}
@@ -134,21 +134,20 @@ const styles = StyleSheet.create({
   seeAllHovered: { opacity: 0.75 },
   seeAllPressed: { opacity: 0.55 } as any,
   seeAllText: { fontSize: 13, fontWeight: '700', color: dark.accent },
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', paddingHorizontal: CONTAINER_PADDING, gap: GAP } as any,
-  // height:'100%' hace que la tarjeta llene la celda del grid (que el grid
-  // ya estiró al alto de la fila más alta) — sin esto, el grid estira la
-  // celda pero el contenido de adentro seguiría con su alto natural.
+  // flexWrap + ancho explícito por tarjeta (tileWidth, calculado arriba) en
+  // vez de CSS Grid: con 5 columnas exactas no hay redondeo que sobre, y el
+  // ancho es el mismo cálculo en web y nativo — una sola fuente de verdad.
+  row: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: CONTAINER_PADDING, gap: GAP },
   tile: {
-    height: '100%',
     transitionProperty: 'transform',
     transitionDuration: '160ms',
     transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
   } as any,
   tilePressed: { transform: [{ scale: 0.97 }] } as any,
-  // Misma tarjeta de grafito + mismo radio + misma proporción de foto en
-  // los 5 pilares: nada de columnas o alturas distintas entre uno y otro.
+  // Alto fijo (cardHeight, calculado arriba) en vez de flex:1 + stretch del
+  // contenedor: así las 5 tarjetas miden exactamente lo mismo sin importar
+  // cómo cada imagen o texto quisiera "pedir" más espacio.
   card: {
-    flex: 1,
     backgroundColor: dark.surface,
     borderRadius: radii.lg,
     borderWidth: 1,
@@ -160,16 +159,17 @@ const styles = StyleSheet.create({
   } as any,
   cardHovered: { borderColor: dark.accent, ...shadows.md },
   cardActive: { borderColor: dark.accent, borderWidth: 2 },
-  photoWrap: { position: 'relative' },
-  photo: { width: '100%', aspectRatio: 4 / 3 },
-  tag: { position: 'absolute', top: spacing.sm, left: spacing.sm, backgroundColor: dark.accent, borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: 3 },
-  tagText: { fontSize: 9.5, fontWeight: '800', color: dark.surface, letterSpacing: 0.3 },
-  body: { flex: 1, justifyContent: 'center', paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, alignItems: 'center' },
+  // Alto en px (photoHeight, calculado arriba) en vez de aspectRatio: evita
+  // cualquier diferencia de redondeo entre imágenes con distinta relación
+  // de aspecto natural — las 5 miden exactamente lo mismo en pantalla.
+  photo: { width: '100%' },
+  body: { height: BODY_HEIGHT, justifyContent: 'center', paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, alignItems: 'center' },
   label: { fontSize: 13.5, fontWeight: '700', color: dark.textPrimary, textAlign: 'center' },
   // dark.accent (no accentDark): accentDark es un naranja pensado para
   // texto sobre superficies claras — sobre la tarjeta de grafito oscura
   // de aquí no llega a 4.5:1, así que el estado activo usa el naranja
   // brillante, igual que el resto de los "activos" del tema oscuro.
   labelActive: { color: dark.accent },
-  caption: { fontSize: 11, color: dark.textSecondary, textAlign: 'center', marginTop: 2 },
+  description: { fontSize: 11, color: dark.textSecondary, textAlign: 'center', marginTop: 1 },
+  caption: { fontSize: 11, color: dark.textMuted, textAlign: 'center', marginTop: 3, fontWeight: '600' },
 });

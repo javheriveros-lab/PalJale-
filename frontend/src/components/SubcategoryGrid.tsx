@@ -10,6 +10,10 @@ const CONTAINER_PADDING = spacing.lg;
 
 type Tile = { label: string; category: Category; image: any };
 
+// Alto fijo del panel de texto (hasta 2 líneas, igual que en PillarsRow):
+// evita que una etiqueta más larga estire esa tarjeta más que las demás.
+const BODY_HEIGHT = 56;
+
 // Fotos reales de catálogo (no genéricas de IA) para cada subcategoría —
 // las mismas 4 categorías reales que ya tenían imagen. "Transporte" no
 // tiene fotos de subcategoría propias todavía (es categoría nueva, sin
@@ -66,28 +70,29 @@ export default function SubcategoryGrid({ category, onSelectCategory }: Props) {
   // ni se inventa una imagen genérica.
   if (items.length === 0) return null;
 
-  const rowStyle = IS_WEB
-    ? ([styles.row, { display: 'grid', gridTemplateColumns: `repeat(${columns}, 1fr)` }] as any)
-    : styles.row;
-  const nativeTileWidth = !IS_WEB
-    ? (width - CONTAINER_PADDING * 2 - GAP * (columns - 1)) / columns
-    : undefined;
+  // Mismo cálculo determinista que PillarsRow: ancho y alto en px exactos,
+  // igual en web y nativo, en vez de CSS Grid + aspectRatio + flex:1
+  // "adivinando" el alto (eso fue lo que dejó una tarjeta más alta que las
+  // demás en Pilares del sector).
+  const tileWidth = (width - CONTAINER_PADDING * 2 - GAP * (columns - 1)) / columns;
+  const photoHeight = tileWidth * (3 / 4);
+  const cardHeight = photoHeight + BODY_HEIGHT;
 
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>
         {category ? 'Subcategorías' : 'Explora por subcategoría'}
       </Text>
-      <View style={rowStyle}>
+      <View style={styles.row}>
         {items.map((item) => (
           <Pressable
             key={item.label}
             onPress={() => onSelectCategory(item.category)}
-            style={({ pressed }: any) => [styles.tile, !IS_WEB && { width: nativeTileWidth }, pressed && styles.tilePressed]}
+            style={({ pressed }: any) => [{ width: tileWidth }, styles.tile, pressed && styles.tilePressed]}
           >
             {({ hovered }: any) => (
-              <View style={[styles.card, IS_WEB && hovered && styles.cardHovered]}>
-                <Image source={item.image} style={styles.photo} resizeMode="cover" />
+              <View style={[styles.card, { height: cardHeight }, IS_WEB && hovered && styles.cardHovered]}>
+                <Image source={item.image} style={[styles.photo, { height: photoHeight }]} resizeMode="cover" />
                 <View style={styles.body}>
                   <Text style={styles.label} numberOfLines={2}>{item.label}</Text>
                 </View>
@@ -103,18 +108,16 @@ export default function SubcategoryGrid({ category, onSelectCategory }: Props) {
 const styles = StyleSheet.create({
   container: { paddingTop: spacing.sm, marginBottom: spacing.xxl },
   heading: { fontSize: 15, fontWeight: '700', color: dark.textPrimary, textTransform: 'uppercase', letterSpacing: 0.4, paddingHorizontal: CONTAINER_PADDING, marginBottom: spacing.md },
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', paddingHorizontal: CONTAINER_PADDING, gap: GAP } as any,
+  row: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: CONTAINER_PADDING, gap: GAP },
   tile: {
-    height: '100%',
     transitionProperty: 'transform',
     transitionDuration: '160ms',
     transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
   } as any,
   tilePressed: { transform: [{ scale: 0.97 }] } as any,
-  // Misma tarjeta, mismo radio y misma proporción de foto en todas las
+  // Misma tarjeta, mismo radio y mismo alto total (fijo en px) en todas las
   // subcategorías, igual que en PillarsRow — nada de alturas desiguales.
   card: {
-    flex: 1,
     backgroundColor: dark.surface,
     borderRadius: radii.lg,
     borderWidth: 1,
@@ -125,7 +128,7 @@ const styles = StyleSheet.create({
     transitionDuration: '160ms',
   } as any,
   cardHovered: { borderColor: dark.accent, ...shadows.md },
-  photo: { width: '100%', aspectRatio: 4 / 3 },
-  body: { flex: 1, justifyContent: 'center', paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, alignItems: 'center' },
+  photo: { width: '100%' },
+  body: { height: BODY_HEIGHT, justifyContent: 'center', paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, alignItems: 'center' },
   label: { fontSize: 12.5, fontWeight: '600', color: dark.textPrimary, textAlign: 'center', lineHeight: 16 },
 });
