@@ -107,6 +107,10 @@ export default function HomeScreen() {
 
   function renderItem({ item }: { item: Product }) {
     const excerpt = item.description?.trim();
+    // "Personal" son profesionales, no equipo: "renta · personal" se lee
+    // como si se rentara a una persona. La etiqueta real de transacción
+    // sigue intacta en el objeto (filtros, orden, backend no cambian).
+    const pillText = item.category === 'personal' ? 'Contratación de personal' : `${item.transaction_type} · ${item.category}`;
     return (
       <Pressable
         onPress={() => router.push(`/product/${item.id}`)}
@@ -126,7 +130,7 @@ export default function HomeScreen() {
             <View style={[styles.image, styles.imagePlaceholder]}><Package size={22} color={colors.dark.textSecondary} /></View>
           )}
           <View style={styles.typePill}>
-            <Text style={styles.typePillText}>{item.transaction_type} · {item.category}</Text>
+            <Text style={styles.typePillText}>{pillText}</Text>
           </View>
           {item.rating > 0 && (
             <View style={styles.ratingPill}>
