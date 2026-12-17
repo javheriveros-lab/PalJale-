@@ -282,7 +282,11 @@ export default function PillarsRow({ selected, onSelectCategory, onSeeAll, count
 }
 
 const styles = StyleSheet.create({
-  container: { paddingTop: spacing.xl, marginBottom: spacing.xl },
+  // paddingTop holgado (xxl, no xl) para que el encabezado nunca quede
+  // pegado ni encimado al borde inferior del Hero — misma lección: el Hero
+  // ya no puede desbordarse sobre esto, pero el margen propio aquí lo deja
+  // también a prueba de cambios futuros en el alto del Hero.
+  container: { paddingTop: spacing.xxl, marginBottom: spacing.xl },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',

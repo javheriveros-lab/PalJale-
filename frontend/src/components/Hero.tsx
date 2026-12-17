@@ -17,8 +17,16 @@ ensureWebKeyframes();
 // composición al recortar los lados con resizeMode="cover".
 const WIDE_SOURCE = require('../../assets/images/hero-construction.jpg');
 const TALL_SOURCE = require('../../assets/images/hero-construction-tall.jpg');
-const WIDE_RATIO = 1366 / 634;
-const TALL_RATIO = 850 / 634;
+// Alto MÍNIMO (no fijo, no aspectRatio) y overflow:hidden en la caja: antes
+// aspectRatio + maxHeight competían entre sí y podían dejar la caja más
+// baja que su propio contenido (título + subtítulo + botones + puntos de
+// confianza), así que ese contenido se desbordaba por debajo de la foto y
+// terminaba encimado sobre "Pilares del sector". Con minHeight, la caja
+// nunca es más baja que su contenido real (nunca se corta un botón), pero
+// tampoco es más alta de lo necesario cuando el contenido cabe holgado —
+// eso es lo que de verdad la hace "delgada" sin arriesgar un corte.
+const HERO_MIN_HEIGHT_DESKTOP = 420;
+const HERO_MIN_HEIGHT_MOBILE = 300;
 
 const TRUST_ITEMS = [
   { icon: ShieldCheck, label: 'Proveedores verificados' },
@@ -39,7 +47,7 @@ export default function Hero({ onExplore, onSecondary }: Props) {
     <View style={IS_WEB ? fullBleedWeb : undefined}>
       <ImageBackground
         source={isDesktop ? WIDE_SOURCE : TALL_SOURCE}
-        style={[styles.hero, { aspectRatio: isDesktop ? WIDE_RATIO : TALL_RATIO }, isDesktop && styles.heroDesktopCap] as any}
+        style={[styles.hero, { minHeight: isDesktop ? HERO_MIN_HEIGHT_DESKTOP : HERO_MIN_HEIGHT_MOBILE }] as any}
         imageStyle={styles.heroImage}
       >
         <LinearGradient
@@ -123,6 +131,7 @@ const fullBleedWeb = {
   marginLeft: 'calc(50% - 50vw)',
   marginRight: 'calc(50% - 50vw)',
   marginTop: -spacing.xxl,
+  overflow: 'hidden',
 } as any;
 
 // Capa de "fondo con movimiento": una retícula técnica (como un plano de
@@ -141,6 +150,11 @@ const driftLayerWeb = {
     'linear-gradient(rgba(245,241,234,0.07) 1px, transparent 1px),' +
     'linear-gradient(90deg, rgba(245,241,234,0.07) 1px, transparent 1px)',
   backgroundSize: 'auto, 40px 40px, 40px 40px',
+  // Arranca siempre en la esquina superior izquierda de la caja: sin esto,
+  // el navegador puede centrar el patrón y la cuadrícula se ve "desfasada"
+  // respecto al recorte real de la foto, sobre todo cuando el alto de la
+  // caja cambia entre mínimo y el que pide el contenido.
+  backgroundPosition: '0 0',
   animationName: 'palJaleDrift',
   animationDuration: '36s',
   animationTimingFunction: 'linear',
@@ -148,8 +162,11 @@ const driftLayerWeb = {
 } as any;
 
 const styles = StyleSheet.create({
-  hero: { width: '100%', justifyContent: 'center', backgroundColor: dark.surface },
-  heroDesktopCap: { maxHeight: 600 },
+  // overflow:'hidden' recorta la foto, los degradados y la retícula
+  // exactamente a los límites de la caja (nunca se desbordan), y
+  // justifyContent:'center' deja el bloque de texto respirando parejo
+  // arriba/abajo cuando el contenido cabe holgado en el alto mínimo.
+  hero: { width: '100%', justifyContent: 'center', backgroundColor: dark.surface, overflow: 'hidden' },
   heroImage: { resizeMode: 'cover' },
   // paddingHorizontal: spacing.lg en ambos — el mismo inset que usan
   // PillarsRow/catalogSection debajo, para que el título del Hero y los
