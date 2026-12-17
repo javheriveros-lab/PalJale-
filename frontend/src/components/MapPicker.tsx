@@ -6,7 +6,15 @@ import { MapPin } from 'lucide-react-native';
 
 const { width } = Dimensions.get('window');
 
-interface Props { onLocationSelect: (lat: number, lng: number, address: string) => void; initialLat?: number; initialLng?: number; }
+interface Props {
+  onLocationSelect: (lat: number, lng: number, address: string) => void;
+  initialLat?: number;
+  initialLng?: number;
+  // Sin efecto aquí: el mapa nativo siempre muestra tiles reales, no hay
+  // chrome propio que retemizar. Existe solo para que ambas variantes
+  // (esta y MapPicker.web.tsx) compartan el mismo tipo de Props.
+  variant?: 'light' | 'dark';
+}
 
 // Variante nativa (iOS/Android). Metro resuelve MapPicker.web.tsx en vez de
 // este archivo en el bundle de navegador, así que react-native-maps (sin

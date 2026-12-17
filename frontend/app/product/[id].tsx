@@ -12,6 +12,36 @@ import { Star, Truck, ShieldCheck } from 'lucide-react-native';
 import { colors, spacing, radii, shadows, fonts } from '../../src/theme';
 
 const IS_WEB = Platform.OS === 'web';
+// La ficha de producto se unifica con el tema oscuro del resto de la app en
+// web (catálogo, hero, navbar); en nativo sigue con el tema claro de
+// siempre (sin cambios de comportamiento ni de datos, solo de paleta).
+const dark = colors.dark;
+const useDarkTheme = IS_WEB;
+const palette = useDarkTheme
+  ? {
+      bg: dark.bg,
+      surface: dark.surface,
+      surfaceAlt: dark.surfaceAlt,
+      border: dark.border,
+      textPrimary: dark.textPrimary,
+      textSecondary: dark.textSecondary,
+      textMuted: dark.textMuted,
+      accent: dark.accent,
+      dangerBg: 'rgba(220,38,38,0.16)',
+      dangerText: '#fca5a5',
+    }
+  : {
+      bg: colors.bg,
+      surface: colors.card,
+      surfaceAlt: colors.cardMuted,
+      border: colors.border,
+      textPrimary: colors.textPrimary,
+      textSecondary: colors.textSecondary,
+      textMuted: colors.textMuted,
+      accent: colors.primary,
+      dangerBg: colors.dangerBg,
+      dangerText: colors.danger,
+    };
 
 function notify(title: string, message: string) {
   if (Platform.OS === 'web') {
@@ -109,7 +139,7 @@ export default function ProductDetailScreen() {
     }
   }
 
-  if (loading || !product) return <View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /></View>;
+  if (loading || !product) return <View style={styles.center}><ActivityIndicator size="large" color={palette.accent} /></View>;
 
   const media = (
     <View style={styles.mediaCol}>
@@ -123,7 +153,12 @@ export default function ProductDetailScreen() {
         <RouteMap providerLat={product.lat} providerLng={product.lng} deliveryLat={deliveryLat || product.lat} deliveryLng={deliveryLng || product.lng} />
       )}
       <Text style={styles.sectionTitle}>Ubicación de tu obra / entrega</Text>
-      <MapPicker onLocationSelect={handleLocationSelect} initialLat={deliveryLat || undefined} initialLng={deliveryLng || undefined} />
+      <MapPicker
+        onLocationSelect={handleLocationSelect}
+        initialLat={deliveryLat || undefined}
+        initialLng={deliveryLng || undefined}
+        variant={useDarkTheme ? 'dark' : 'light'}
+      />
       {deliveryAddress ? <Text style={styles.address}>{deliveryAddress}</Text> : null}
     </View>
   );
@@ -144,13 +179,13 @@ export default function ProductDetailScreen() {
       <Text style={styles.price}>${product.price_mxn.toLocaleString()} MXN</Text>
       {!!product.deposit_mxn && (
         <View style={styles.infoRow}>
-          <ShieldCheck size={16} color={colors.textMuted} />
+          <ShieldCheck size={16} color={palette.textMuted} />
           <Text style={styles.infoText}>Incluye depósito reembolsable de ${product.deposit_mxn.toLocaleString()} MXN</Text>
         </View>
       )}
       {distance > 0 && (
         <View style={styles.infoRow}>
-          <Truck size={16} color={colors.textMuted} />
+          <Truck size={16} color={palette.textMuted} />
           <Text style={styles.infoText}>Flete estimado ${deliveryFee.toLocaleString()} MXN ({distance} km)</Text>
         </View>
       )}
@@ -195,8 +230,8 @@ export default function ProductDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg },
+  container: { flex: 1, backgroundColor: palette.bg },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: palette.bg },
   scroll: { paddingBottom: spacing.xxxl * 2 },
   // Espacio extra al fondo del scroll para que la barra fija de precio +
   // acción nunca tape el último contenido (mapa de entrega, dirección).
@@ -211,37 +246,47 @@ const styles = StyleSheet.create({
     padding: spacing.xxl,
   },
   mediaCol: { flex: 1.4, minWidth: 0 },
-  image: { width: '100%', height: 320, borderRadius: radii.lg, backgroundColor: colors.cardMuted },
+  image: { width: '100%', height: 320, borderRadius: radii.lg, backgroundColor: palette.surfaceAlt },
   imagePlaceholder: {},
-  desc: { fontSize: 14, color: colors.textSecondary, marginTop: spacing.lg, lineHeight: 21 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: colors.textPrimary, marginTop: spacing.xl, marginBottom: spacing.sm },
-  address: { fontSize: 13, color: colors.textMuted, marginTop: spacing.sm },
+  desc: { fontSize: 14, color: palette.textSecondary, marginTop: spacing.lg, lineHeight: 21 },
+  sectionTitle: { fontSize: 15, fontWeight: '700', color: palette.textPrimary, marginTop: spacing.xl, marginBottom: spacing.sm },
+  address: { fontSize: 13, color: palette.textMuted, marginTop: spacing.sm },
   buyBox: {
-    backgroundColor: colors.card,
+    backgroundColor: palette.surface,
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: palette.border,
     padding: spacing.xl,
     width: '100%',
     maxWidth: IS_WEB ? 320 : undefined,
     marginHorizontal: IS_WEB ? 0 : spacing.lg,
     marginTop: IS_WEB ? 0 : spacing.lg,
-    ...shadows.sm,
+    ...(useDarkTheme ? null : shadows.sm),
   },
   badgeRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm },
-  typePill: { backgroundColor: colors.primarySoft, borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: 2, marginRight: spacing.sm },
-  typePillText: { fontSize: 10, fontWeight: '700', color: colors.primaryDark, textTransform: 'uppercase', letterSpacing: 0.3 },
-  category: { fontSize: 12, color: colors.textMuted, textTransform: 'capitalize' },
-  title: { fontSize: 20, fontFamily: fonts.displaySemiBold, color: colors.textPrimary, lineHeight: 25 },
+  typePill: {
+    backgroundColor: useDarkTheme ? dark.accentSoft : colors.primarySoft,
+    borderRadius: radii.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    marginRight: spacing.sm,
+  },
+  typePillText: { fontSize: 10, fontWeight: '700', color: palette.accent, textTransform: 'uppercase', letterSpacing: 0.3 },
+  category: { fontSize: 12, color: palette.textMuted, textTransform: 'capitalize' },
+  title: { fontSize: 20, fontFamily: fonts.displaySemiBold, color: palette.textPrimary, lineHeight: 25 },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: spacing.xs },
-  ratingText: { fontSize: 13, fontWeight: '600', color: colors.textSecondary },
-  price: { fontSize: 30, fontFamily: fonts.displayBold, color: colors.textPrimary, marginTop: spacing.md },
+  ratingText: { fontSize: 13, fontWeight: '600', color: palette.textSecondary },
+  price: { fontSize: 30, fontFamily: fonts.displayBold, color: palette.textPrimary, marginTop: spacing.md },
   infoRow: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.md, gap: spacing.sm },
-  infoText: { fontSize: 13, color: colors.textMuted, flex: 1, lineHeight: 18 },
-  errorText: { fontSize: 13, color: colors.danger, backgroundColor: colors.dangerBg, borderRadius: radii.md, padding: spacing.sm, marginTop: spacing.lg },
+  infoText: { fontSize: 13, color: palette.textMuted, flex: 1, lineHeight: 18 },
+  errorText: { fontSize: 13, color: palette.dangerText, backgroundColor: palette.dangerBg, borderRadius: radii.md, padding: spacing.sm, marginTop: spacing.lg },
   orderBtn: { marginTop: spacing.xl },
   mobileBar: {
-    position: 'absolute',
+    // 'fixed' (solo web) ancla a la ventana real del navegador — con
+    // 'absolute' quedaría anclado al alto del contenido dentro del
+    // ScrollView de WebAppShell (que envuelve esta pantalla para mostrar
+    // la barra superior) en vez de pegarse al fondo visible de la pantalla.
+    position: (IS_WEB ? 'fixed' : 'absolute') as any,
     left: 0,
     right: 0,
     bottom: 0,
@@ -249,13 +294,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
-    backgroundColor: colors.card,
+    backgroundColor: palette.surface,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: palette.border,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
-    ...shadows.md,
+    ...(useDarkTheme ? null : shadows.md),
   },
-  mobileBarLabel: { fontSize: 11, fontWeight: '600', color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.3 },
-  mobileBarPrice: { fontSize: 20, fontFamily: fonts.displayBold, color: colors.textPrimary },
+  mobileBarLabel: { fontSize: 11, fontWeight: '600', color: palette.textMuted, textTransform: 'uppercase', letterSpacing: 0.3 },
+  mobileBarPrice: { fontSize: 20, fontFamily: fonts.displayBold, color: palette.textPrimary },
 });

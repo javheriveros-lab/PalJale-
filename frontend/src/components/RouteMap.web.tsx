@@ -1,6 +1,9 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { MapPin, Truck } from 'lucide-react-native';
+import { colors } from '../theme';
+
+const dark = colors.dark;
 
 interface Props { providerLat: number; providerLng: number; deliveryLat: number; deliveryLng: number; }
 
@@ -19,11 +22,11 @@ export default function RouteMap({ providerLat, providerLng, deliveryLat, delive
   return (
     <View style={styles.container}>
       <View style={styles.row}>
-        <Truck size={18} color="#333" />
+        <Truck size={18} color={dark.textSecondary} />
         <Text style={styles.label}>Proveedor: {providerLat.toFixed(4)}, {providerLng.toFixed(4)}</Text>
       </View>
       <View style={styles.row}>
-        <MapPin size={18} color="#F37820" />
+        <MapPin size={18} color={dark.accent} />
         <Text style={styles.label}>Entrega: {deliveryLat.toFixed(4)}, {deliveryLng.toFixed(4)}</Text>
       </View>
       <Text style={styles.distance}>Distancia aprox.: {distanceKm.toFixed(1)} km</Text>
@@ -32,8 +35,8 @@ export default function RouteMap({ providerLat, providerLng, deliveryLat, delive
 }
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: '#f9fafb', borderRadius: 12, padding: 16, marginVertical: 8 },
+  container: { backgroundColor: dark.surfaceAlt, borderRadius: 12, padding: 16, marginVertical: 8, borderWidth: 1, borderColor: dark.border },
   row: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-  label: { marginLeft: 8, fontSize: 13, color: '#333' },
-  distance: { fontSize: 12, color: '#888', marginTop: 4 },
+  label: { marginLeft: 8, fontSize: 13, color: dark.textSecondary },
+  distance: { fontSize: 12, color: dark.textMuted, marginTop: 4 },
 });
